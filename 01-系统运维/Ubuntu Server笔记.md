@@ -1,4 +1,4 @@
-# Ubuntu Server笔记
+# Ubuntu Server 笔记
 
 ## 基础配置
 
@@ -19,9 +19,9 @@ $ sudo netplan apply
 $ sudo netplan --debug apply
 ```
 
-### docker配置
+### docker 配置
 
-#### btrfs驱动
+#### btrfs 驱动
 
 ```shell
 $ apt install btrfs-progs	# btrfs驱动
@@ -29,7 +29,7 @@ $ modprobe btrfs
 $ sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
 ```
 
-#### docker安装和配置
+#### docker 安装和配置
 
 ```shell
 $ curl https://releases.rancher.com/install-docker/18.09.sh | sh
@@ -41,7 +41,7 @@ $ sudo mv /var/lib/docker /data/docker
 $ sudo ln -s /data/docker /var/lib/docker
 
 # 修改镜像仓库等参数
-$ vi /etc/docker/daemon.json 
+$ vi /etc/docker/daemon.json
 {
 "registry-mirrors": ["https://registry.docker-cn.com"],
 "insecure-registries":["registry.registry:5000"]
@@ -49,7 +49,7 @@ $ vi /etc/docker/daemon.json
 $ sudo systemctl start docker.service
 ```
 
-### microk8s使用
+### microk8s 使用
 
 #### 安装
 
@@ -63,22 +63,44 @@ $ source <(microk8s.kubectl completion bash)
 #### 配置使用
 
 ```shell
-$ microk8s.status		# 查看k8s状态插件
-$ microk8s.enable dns dashboard		# 启动插件
-$ microk8s.stop			# 停止
-$ microk8s.start		# 启动
+$ microk8s.status       # 查看k8s状态插件
+$ microk8s.enable dns dashboard     # 启动插件
+$ microk8s.stop         # 停止
+$ microk8s.start        # 启动
 
-$ kubectl cluster-info				# 查看集群信息
-$ kubectl get nodes -o wide			# 查看nodes信息
-$ kubectl get services				# 查看services信息
-$ kubectl get deployments			# 查看deployments信息
-$ kubectl get pods					# 查看pod信息
+$ kubectl cluster-info              # 查看集群信息
+$ kubectl get nodes -o wide         # 查看nodes信息
+$ kubectl get services              # 查看services信息
+$ kubectl get deploy                # 查看deployments信息
+$ kubectl get pods                  # 查看pods信息
+$ kubectl delete pods --all         # 删除所有pod
 
+$ kubectl run --image=nginx:alpine nginx-app --port=80  # 创建一个pod
+$ kubectl describe pods nginx-app-7756966bc9-k6mcw      # 查看pod日志
+$ kubectl expose deployment nginx-app --port=80 --target-port=80 --type=NodePort    # 创建一个service
+$ kubectl describe service nginx-app                    # 查看service日志
+$ kubectl scale --replicas=3 deployment/nginx-app       # deployment扩容
+$ kubectl delete deployment/nginx-app                   # 删除deployment
+$ kubectl delete svc/nginx-app                          # 删除service
+
+$ kubectl port-forward nginx-app-7756966bc9-k6mcw 8081:80               # 端口转发到pod
+$ kubectl port-forward deployment/nginx-app 8081:80                     # 端口转发到deployment
+$ kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service
+```
+
+#### 常见问题
+
+```shell
+$ echo "HTTPS_PROXY=http://10.0.0.147:1080" >> /var/snap/microk8s/current/args/containerd-env
 $ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kubelet
 $ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kube-apiserver
 $ systemctl restart snap.microk8s.daemon-kubelet.service
 $ systemctl restart snap.microk8s.daemon-apiserver.service
 ```
 
+## 开发环境配置
 
-
+```shell
+$ sudo snap install go --classic
+$ sudo snap install node --classic --channel=8
+```
