@@ -73,6 +73,9 @@ $ kubectl get nodes -o wide         # 查看nodes信息
 $ kubectl get services              # 查看services信息，缩写svc
 $ kubectl get deployments           # 查看deployments信息，缩写deploy
 $ kubectl get pods                  # 查看pods信息，缩写po
+$ kubectl get all --all-namespaces  # 查看所有namespaces
+$ kubectl delete deploy nginx-app   # 删除某个deploy
+$ kubectl delete svc nginx-app      # 删除某个svc
 $ kubectl delete pods --all         # 删除所有pod
 
 $ kubectl run --image=nginx:alpine nginx-app --port=80  # 创建一个pod
@@ -88,7 +91,20 @@ $ kubectl port-forward deployment/nginx-app 8081:80                     # 端口
 $ kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service
 ```
 
+#### 示例
+
+```shell
+$ kubectl run nginx --image nginx --replicas 3
+$ watch kubectl get all --all-namespaces
+$ kubectl expose deployment nginx --port 80 --target-port 80 --type ClusterIP --selector=run=nginx --name nginx
+$ watch kubectl get all
+$ kubectl delete deployment/nginx
+$ kubectl delete svc/nginx
+```
+
 #### 常见问题
+
+##### 代理问题
 
 ```shell
 $ echo "HTTPS_PROXY=http://10.0.0.147:1080" >> /var/snap/microk8s/current/args/containerd-env
@@ -96,6 +112,14 @@ $ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kubelet
 $ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kube-apiserver
 $ systemctl restart snap.microk8s.daemon-kubelet.service
 $ systemctl restart snap.microk8s.daemon-apiserver.service
+```
+
+##### 防火墙规则
+
+```shell
+$ microk8s.inspect          # 防火墙规则检查
+$ sudo iptables -P FORWARD ACCEPT
+$ sudo apt-get install iptables-persistent
 ```
 
 ## 开发环境配置
