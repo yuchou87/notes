@@ -70,9 +70,9 @@ $ microk8s.start        # 启动
 
 $ kubectl cluster-info              # 查看集群信息
 $ kubectl get nodes -o wide         # 查看nodes信息
-$ kubectl get services              # 查看services信息
-$ kubectl get deploy                # 查看deployments信息
-$ kubectl get pods                  # 查看pods信息
+$ kubectl get services              # 查看services信息，缩写svc
+$ kubectl get deployments           # 查看deployments信息，缩写deploy
+$ kubectl get pods                  # 查看pods信息，缩写po
 $ kubectl delete pods --all         # 删除所有pod
 
 $ kubectl run --image=nginx:alpine nginx-app --port=80  # 创建一个pod
