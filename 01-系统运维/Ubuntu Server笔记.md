@@ -19,9 +19,9 @@ $ sudo netplan apply
 $ sudo netplan --debug apply
 ```
 
-### docker 配置
+## docker 配置
 
-#### btrfs 驱动
+### btrfs 驱动
 
 ```shell
 $ apt install btrfs-progs	# btrfs驱动
@@ -29,7 +29,7 @@ $ modprobe btrfs
 $ sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
 ```
 
-#### docker 安装和配置
+### docker 安装和配置
 
 ```shell
 $ curl https://releases.rancher.com/install-docker/18.09.sh | sh
@@ -49,9 +49,9 @@ $ vi /etc/docker/daemon.json
 $ sudo systemctl start docker.service
 ```
 
-### microk8s 使用
+## microk8s 使用
 
-#### 安装
+### 安装
 
 ```shell
 $ snap info microk8s	# 查看microk8s安装信息
@@ -60,7 +60,7 @@ $ sudo snap alias microk8s.kubectl kubectl
 $ source <(microk8s.kubectl completion bash)
 ```
 
-#### 配置使用
+### 配置使用
 
 ```shell
 $ microk8s.status       # 查看k8s状态插件
@@ -88,10 +88,11 @@ $ kubectl delete svc/nginx-app                          # 删除service
 
 $ kubectl port-forward nginx-app-7756966bc9-k6mcw 8081:80               # 端口转发到pod
 $ kubectl port-forward deployment/nginx-app 8081:80                     # 端口转发到deployment
-$ kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service
+$ kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service，默认为127.0.0.1和:1
+$ kubectl port-forward --address 0.0.0.0 svc/nginx-app 18001:80         # 端口转发到指定地址
 ```
 
-#### 示例
+### 示例
 
 ```shell
 $ kubectl run nginx --image nginx --replicas 3
@@ -102,9 +103,25 @@ $ kubectl delete deployment/nginx
 $ kubectl delete svc/nginx
 ```
 
-#### 常见问题
+### 常用命令
 
-##### 代理问题
+```shell
+# kubectl get - list resources
+$ kubectl get pods | svc | deploy
+
+# kubectl describe - show detailed information about a resource
+$ kubectl describe nginx-app-7756966bc9-x6d4r
+
+# kubectl logs - print the logs from a container in a pod
+$ kubectrl logs nginx-app-7756966bc9-x6d4r
+
+# kubectl exec - execute a command on a container in a pod
+$ kubectl exec -it nginx-app-7756966bc9-x6d4r sh
+```
+
+### 常见问题
+
+#### 代理问题
 
 ```shell
 $ echo "HTTPS_PROXY=http://10.0.0.147:1080" >> /var/snap/microk8s/current/args/containerd-env
@@ -114,7 +131,7 @@ $ systemctl restart snap.microk8s.daemon-kubelet.service
 $ systemctl restart snap.microk8s.daemon-apiserver.service
 ```
 
-##### 防火墙规则
+#### 防火墙规则
 
 ```shell
 $ microk8s.inspect          # 防火墙规则检查
