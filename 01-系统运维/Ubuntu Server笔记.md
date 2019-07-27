@@ -32,6 +32,7 @@ $ sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
 ### docker 安装和配置
 
 ```shell
+$ sudo apt-get remove docker docker-engine docker.io containerd runc    # 卸载已安装的docker版本
 $ curl https://releases.rancher.com/install-docker/18.09.sh | sh
 $ sudo docker info | grep btrfs
 
@@ -49,6 +50,12 @@ $ vi /etc/docker/daemon.json
 $ sudo systemctl start docker.service
 ```
 
+### 私有仓库
+
+```shell
+$ docker run -d -p 32000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
+```
+
 ## microk8s 使用
 
 ### 安装
@@ -57,6 +64,7 @@ $ sudo systemctl start docker.service
 $ snap info microk8s	# 查看microk8s安装信息
 $ sudo snap install microk8s --classic
 $ sudo snap alias microk8s.kubectl kubectl
+$ microk8s.kubectl config view --raw > $HOME/.kube/config    # 生成kubeconfig配置信息
 $ source <(microk8s.kubectl completion bash)
 ```
 
@@ -137,6 +145,47 @@ $ systemctl restart snap.microk8s.daemon-apiserver.service
 $ microk8s.inspect          # 防火墙规则检查
 $ sudo iptables -P FORWARD ACCEPT
 $ sudo apt-get install iptables-persistent
+```
+
+### 部署工具
+
+#### draft
+
+> draft [https://github.com/azure/draft]
+
+```shell
+# Helm Client
+$ sudo snap install helm --classic
+
+# Tiller
+$ helm init
+$ kubectl get pods --namespace kube-system
+
+# draft
+$ draft init        # 初始化环境
+$ cd .draft/packs/github.com/Azure/draft/examples/example-python
+$ draft create      # 创建draft配置
+$ draft up          # 创建容器和部署
+$ draft config set registry localhost:32000     # microk8s /var/snap/microk8s/current/args/containerd.toml
+```
+
+#### skaffold
+
+>
+
+```shell
+$ curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/v0.34.1/skaffold-linux-amd64 && chmod +x skaffold && sudo mv skaffold /usr/local/bin
+
+$ git clone https://github.com/GoogleContainerTools/skaffold
+$ cd $HOME/skaffold/examples/getting-started
+$ skaffold dev --default-repo localhost:32000
+$ SKAFFOLD_DEFAULT_REPO=<myrepo> skaffold dev           # 环境变量指定本地仓库
+$ skaffold config set --global default-repo <myrepo>    # 全局指定本地仓库
+$ skaffold config set default-repo <myrepo>             # 当前指定本地仓库
+
+$ skaffold init
+$ skaffold dev      # 可监控代码更新，并自动部署
+$ skaffold run      # 部署一次，且后台运行
 ```
 
 ## 开发环境配置
