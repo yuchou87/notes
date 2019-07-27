@@ -56,6 +56,19 @@ $ sudo systemctl start docker.service
 $ docker run -d -p 32000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
 ```
 
+### 配置代理
+
+```shell
+$ sudo mkdir -p /etc/systemd/system/docker.service.d
+$ cat << "EOF" | sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf
+[Service]
+Environment="HTTP_PROXY=http://10.0.0.147:1080/" "HTTPS_PROXY=http://10.0.0.147:1080/" "NO_PROXY=localhost,127.0.0.1,registry.docker-cn.com"
+EOF
+$ sudo systemctl daemon-reload
+$ sudo systemctl restart docker
+$ systemctl show --property=Environment docker
+```
+
 ## microk8s 使用
 
 ### 安装
@@ -190,7 +203,31 @@ $ skaffold run      # 部署一次，且后台运行
 
 ## 开发环境配置
 
+### zsh 安装
+
+```shell
+$ sudo apt install zsh
+$ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+$ chsh -s $(which zsh)
+```
+
+### 开发语言
+
 ```shell
 $ sudo snap install go --classic
 $ sudo snap install node --classic --channel=8
+```
+
+## Grpc 示例
+
+### 安装
+
+```shell
+$ sudo snap install protobuf --classic      # 安装protobuf
+$ go get -u -v google.golang.org/grpc
+$ go get -u -v github.com/golang/protobuf/protoc-gen-go
+
+$ vi ~/.zshrc
+export GOPATH="/home/yuchou/go"
+export PATH=$PATH:$GOPATH/bin
 ```
