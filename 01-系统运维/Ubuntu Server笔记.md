@@ -216,6 +216,17 @@ $ chsh -s $(which zsh)
 ```shell
 $ sudo snap install go --classic
 $ sudo snap install node --classic --channel=8
+
+$ sudo apt install python3-pip python3-venv
+$ sudo ln -s /usr/bin/python3 /usr/bin/python
+$ sudo ln -s /usr/bin/pip3 /usr/bin/pip
+$ mkdir -p $HOME/.pip
+$ cat << "EOF" | tee .pip/pip.conf
+[global]
+index-url = https://mirrors.ustc.edu.cn/pypi/web/simple
+format = columns
+EOF
+
 ```
 
 ## Grpc 示例
