@@ -1,16 +1,20 @@
 # 编译环境安装
+
 ## debian
+
 ```shell
 $ apt install -y build-essential libncurses5-dev gawk git subversion libssl-dev gettext zlib1g-dev unzip
 $ git clone https://git.lede-project.org/source.git
 ```
 
 ## ubuntu
+
 ```shell
 $ apt-get install build-essential subversion libncurses5-dev zlib1g-dev gawk gcc-multilib flex git-core gettext libssl-dev
 ```
 
-# 定制化软件包(使用非root用户编译)
+# 定制化软件包(使用非 root 用户编译)
+
 ```shell
 $ vi feeds.conf.default
 src-git ss https://github.com/madeye/shadowsocks-libev.git
@@ -20,7 +24,8 @@ $ make menuconfig
 $ make V=s
 ```
 
-# 使用Imagebuilder编译固件
+# 使用 Imagebuilder 编译固件
+
 ```shell
 # https://downloads.lede-project.org/snapshots/targets/x86/64/
 # 以 x86 平台为例
@@ -37,7 +42,8 @@ $ make image PROFILE=Generic PACKAGES="luci luci-i18n-base-zh-cn luci-app-uhttpd
 $ ls bin/targets/x86/64/    # 固件位置
 ```
 
-# 使用SDK编译软件包
+# 使用 SDK 编译软件包
+
 ```shell
 # https://downloads.lede-project.org/snapshots/targets/x86/64/
 # 以 x86 平台为例
@@ -51,7 +57,9 @@ $ make menuconfig
 $ make package/dns-forwarder/compile V=99
 $ ls bin/packages/x86_64/base/dns-forwarder_1.2.1-1_x86_64.ipk
 ```
-# 使用SDK编译SSR
+
+# 使用 SDK 编译 SSR
+
 ```shell
 $ ./scripts/feeds update
 $ ./scripts/feeds install zlib
@@ -59,7 +67,7 @@ $ ./scripts/feeds install libpcre libopenssl libopenssl libmbedtls
 $ git clone https://github.com/ywb94/openwrt-ssr.git package/openwrt-ssr
 $ pushd package/openwrt-ssr/tools/po2lmo
 $ make && make install
-# 选择要编译的包 
+# 选择要编译的包
 #luci ->3. Applications-> luci-app-shadowsocksR         原始版本
 #luci ->3. Applications-> luci-app-shadowsocksR-GFW     GFWList版本
 $ make menuconfig
@@ -68,16 +76,17 @@ $ make package/openwrt-ssr/compile V=s
 ```
 
 # 参考资料
-> 个性化编译LEDE:http://www.openwrt.pro/post-272.html
+
+> 个性化编译 LEDE:http://www.openwrt.pro/post-272.html
 >
-> 定制openwrt固件心得:http://www.openwrt.pro/post-304.html
+> 定制 openwrt 固件心得:http://www.openwrt.pro/post-304.html
 >
-> OpenWrt系统定制之base-files研究:http://www.openwrt.pro/post-261.html
+> OpenWrt 系统定制之 base-files 研究:http://www.openwrt.pro/post-261.html
 >
-> OpenWrt编译经验谈:http://www.openwrt.pro/post-255.html
+> OpenWrt 编译经验谈:http://www.openwrt.pro/post-255.html
 >
-> 编译openwrt的最新分支LEDE:http://www.openwrt.pro/post-251.html
+> 编译 openwrt 的最新分支 LEDE:http://www.openwrt.pro/post-251.html
 >
-> ssr编译安装参考：https://github.com/ywb94/openwrt-ssr
+> ssr 编译安装参考：https://github.com/ywb94/openwrt-ssr
 >
-> ss源代码：https://github.com/ywb94/shadowsocks-libev
+> ss 源代码：https://github.com/ywb94/shadowsocks-libev
