@@ -203,6 +203,12 @@ $ skaffold run      # 部署一次，且后台运行
 
 ## 开发环境配置
 
+### 基础环境
+
+```shell
+$ sudo apt install libmysqlclient-dev
+```
+
 ### zsh 安装
 
 ```shell
