@@ -50,6 +50,48 @@ $ vi /etc/docker/daemon.json
 $ sudo systemctl start docker.service
 ```
 
+### docker 远程访问
+
+#### 修改 docker 启动
+
+```shell
+$ sudo vi /lib/systemd/system/docker.service
+[Service]
+Type=notify
+# the default is not to use systemd for cgroups because the delegate issues still
+# exists and systemd currently does not support the cgroup feature set required
+# for containers run by docker
+ExecStart=/usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock -H tcp://0.0.0.0:2375
+ExecReload=/bin/kill -s HUP $MAINPID
+TimeoutSec=0
+RestartSec=2
+Restart=always
+$ sudo systemctl daemon-reload
+$ sudo systemctl restart docker
+```
+
+#### python 使用 api 示例
+
+```python
+import docker
+
+
+def main():
+    client = docker.DockerClient(base_url="tcp://10.0.0.5:2375")
+    print(client.info())
+
+    c = client.containers.get('802f2ffc52d1')
+    print(c.logs())
+
+    d = client.containers.run(image='hello', remove=True)
+    with open('hello.log', 'wb') as f:
+        f.write((d))
+
+
+if __name__ == '__main__':
+    main()
+```
+
 ### 私有仓库
 
 ```shell
