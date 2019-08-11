@@ -54,30 +54,71 @@ $ go mod vendor
 
 ## go 项目结构
 
+### 目录说明
+
 ```shell
 # src 包含项目的源代码文件
 # pkg 包含编译后生成的包/库文件
 # bin 包含编译后生成的可执行文件
+$ git clone git@github.com:yuchou87/golang-docker.git
+# 初始化mod
+$ go mod init
 $ mkdir src
 $ mkdir src/greet
+$ mkdir src/hello
+$ tree
+.
+├── go.mod
+├── README.md
+└── src
+    ├── greet
+    │   └── greet.go
+    ├── hello
+    │   └── hello.go
+    └── main.go
+
+3 directories, 5 files
+
+```
+
+### greet.go
+
+```go
 package greet
 
 import "fmt"
 
 func Greet() {
-	fmt.Println("Hello greet.")
+    fmt.Println("Hello greet.")
 }
+```
 
-$ mkdir src/hello
-$ cat src/hello/hello.go
+### hello.go
+
+```go
 package hello
 
 import (
-	"fmt"
+    "fmt"
 )
 
 func Hello() {
-	fmt.Println("Hello hello.")
+    fmt.Println("Hello hello.")
 }
+```
 
+### main.go
+
+```shell
+package main
+
+import (
+    "github.com/yuchou87/golang-docker/src/greet"
+    "github.com/yuchou87/golang-docker/src/hello"
+)
+
+func main() {
+    greet.Greet()
+    hello.Hello()
+}
 ```
