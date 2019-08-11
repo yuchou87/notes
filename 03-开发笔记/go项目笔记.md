@@ -122,3 +122,12 @@ func main() {
     hello.Hello()
 }
 ```
+
+## go install 使用
+
+```shell
+# 默认安装在$GOBIN目录，echo $GOPATH/bin
+$ go install
+# 安装过程详情
+$ go install -a -v -work
+```
