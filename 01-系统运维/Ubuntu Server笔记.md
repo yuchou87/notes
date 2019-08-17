@@ -243,6 +243,61 @@ $ skaffold dev      # 可监控代码更新，并自动部署
 $ skaffold run      # 部署一次，且后台运行
 ```
 
+## Rancher2.0 安装
+
+### 单机安装
+
+#### server
+
+```shell
+$ docker run -d --restart=unless-stopped \
+-p 8000:80 -p 8443:443 \
+-v /data/rancher:/var/lib/rancher/ \
+-v /var/log/auditlog:/var/log/auditlog \
+-e AUDIT_LEVEL=3 \
+rancher/rancher:stable
+```
+
+#### agent
+
+```shell
+$ sudo docker run -d --privileged --restart=unless-stopped \
+--net=host -v /etc/kubernetes:/etc/kubernetes \
+-v /var/run:/var/run rancher/rancher-agent:v2.2.7 \
+--server https://10.0.0.2:8443 \
+--token 8hsfdqxz26p4j4nm7blczqt2rzhm6w59wjlljtpsgtqj55sxdwsdtb \
+--ca-checksum 8df51f784aaac6c9b9478eeeeeecda9db8ca52d676c982e93c5ba95109491dec \
+--etcd --controlplane --worker
+```
+
+#### rancher cli
+
+```shell
+# Bearer Token
+$ rancher login https://10.0.0.2:8443/ -t token-qv9l9:2lpthbz5knnvv55xjbj67b6v9qt6d66g82dn897lgtfglzgfxz5qrr
+
+# install kubectl
+$ curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+$ mv kubectl /usr/local/bin/
+$ chmod 755 /usr/local/bin/kubectl
+$ rancher kubectl get nodes
+$ rancher kubectl get po
+$ rancher kubectl get deploy
+$ rancher kubectl get svc
+$ rancher kubectl get ingress
+
+$ rancher kubectl create -f - <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: webapp
+spec:
+  containers:
+    - name: webapp
+      image: massimocannavo/webapp
+EOF
+```
+
 ## 开发环境配置
 
 ### 基础环境
