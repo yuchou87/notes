@@ -180,6 +180,85 @@ $ kubectrl logs nginx-app-7756966bc9-x6d4r
 
 # kubectl exec - execute a command on a container in a pod
 $ kubectl exec -it nginx-app-7756966bc9-x6d4r sh
+
+# 查看kubeconfig配置
+$ kubectl config view
+
+# 查看工作空间
+$ kubectl config get-contexts
+CURRENT   NAME               CLUSTER            AUTHINFO     NAMESPACE
+*         yuchou             yuchou             user-bx5k5
+          yuchou-localhost   yuchou-localhost   user-bx5k5
+
+# 查看当前的工作空间
+$ kubectl config current-context
+yuchou
+
+# 切换工作空间
+$ kubectl config use-context yuchou-localhost
+Switched to context "yuchou-localhost".
+
+# 查看核心组件状态 - get componentstatuses
+$ kubectl get cs
+NAME                 STATUS    MESSAGE             ERROR
+controller-manager   Healthy   ok
+scheduler            Healthy   ok
+etcd-0               Healthy   {"health":"true"}
+
+# 查看集群信息
+$ kubectl cluster-info
+
+# 查看集群节点信息
+$ kubectl get nodes -o wide
+
+# 查看集群namespaces
+$ kubectl get namespaces
+NAME              STATUS   AGE
+cattle-system     Active   39h
+default           Active   39h
+ingress-nginx     Active   39h
+kube-node-lease   Active   39h
+kube-public       Active   39h
+kube-system       Active   39h
+webtest           Active   18h
+
+# 查看集群所有namespaces
+$ kubectl get all --all-namespaces
+
+# 查看集群所有namespaces的events
+$ kubectl get events --all-namespaces
+
+# 切换命名空间，默认是Default
+$ kubectl config set-context --current --namespace=webtest
+Context "yuchou" modified.
+
+# 在webtest，创建一个deployment
+$ kubectl create deploy nginx --image=nginx:alpine
+deployment.apps/nginx created
+
+# 查看deployment信息
+$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+nginx-77595c695-69bml   1/1     Running   0          81s
+
+# 查看deployments信息
+$ kubectl get pod --all-namespaces
+NAMESPACE       NAME                                      READY   STATUS      RESTARTS   AGE
+cattle-system   cattle-cluster-agent-795b77b7f8-kp8xg     1/1     Running     0          40h
+cattle-system   cattle-node-agent-hmb5m                   1/1     Running     0          40h
+cattle-system   kube-api-auth-qm7sw                       1/1     Running     0          40h
+default         nginx-c88467859-kcmtg                     1/1     Running     0          30h
+ingress-nginx   default-http-backend-5954bd5d8c-jnpt2     1/1     Running     0          40h
+ingress-nginx   nginx-ingress-controller-lhxkd            1/1     Running     0          40h
+kube-system     canal-k2tcc                               2/2     Running     0          40h
+kube-system     coredns-autoscaler-5d5d49b8ff-dxjfx       1/1     Running     0          40h
+kube-system     coredns-bdffbc666-w6btw                   1/1     Running     0          40h
+kube-system     metrics-server-7f6bd4c888-j5flp           1/1     Running     0          40h
+kube-system     rke-coredns-addon-deploy-job-htkkg        0/1     Completed   0          40h
+kube-system     rke-ingress-controller-deploy-job-vphgv   0/1     Completed   0          40h
+kube-system     rke-metrics-addon-deploy-job-tfrc9        0/1     Completed   0          40h
+kube-system     rke-network-plugin-deploy-job-5zgh9       0/1     Completed   0          40h
+webtest         nginx-77595c695-69bml                     1/1     Running     0          3m53s
 ```
 
 ### 常见问题
@@ -295,6 +374,44 @@ spec:
   containers:
     - name: webapp
       image: massimocannavo/webapp
+EOF
+```
+
+#### 使用 kubectl
+
+```shell
+# 登录rancher下载集群kubeconfig文件
+$ mkdir -p ~/.kube
+$ vim ~/.kube/config
+...
+$ kubectl get pods
+```
+
+#### rancher demo 示例
+
+```shell
+# https://github.com/yuchou87/rancher-demo
+$ kubectl apply -f yaml/app1.yaml
+$ kubectl apply -f yaml/app2.yaml
+$ kubectl apply -f yaml/nginx.yaml
+$ kubectl apply -f yaml/ingress.yaml
+
+# 使用目录下的所有清单文件来创建资源
+$ kubectl create -f ./yaml
+
+$ kubectl create -f - <<EOF
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1
+spec:
+  type: ClusterIP
+  selector:
+    app: app1
+  ports:
+  - name: app1
+    port: 8080
+    targetPort: 8080
 EOF
 ```
 
