@@ -439,6 +439,10 @@ $ helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
 $ helm search postgres
 # 查看app
 $ helm inspect stable/postgresql
+
+# 默认的 Chart 仓库
+$ helm repo remove stable
+$ helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
 ```
 
 ## 开发环境配置
