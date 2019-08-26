@@ -399,11 +399,12 @@ $ kubectl apply -f yaml/app1.yaml
 $ kubectl apply -f yaml/app2.yaml
 $ kubectl apply -f yaml/nginx.yaml
 $ kubectl apply -f yaml/ingress.yaml
+$ kubectl apply -f yaml/t2.yaml
 
 # 使用目录下的所有清单文件来创建资源
-$ kubectl create -f ./yaml
+$ kubectl apply -f ./yaml
 
-$ kubectl create -f - <<EOF
+$ kubectl apply -f - <<EOF
 apiVersion: v1
 kind: Service
 metadata:
@@ -417,6 +418,12 @@ spec:
     port: 8080
     targetPort: 8080
 EOF
+
+# 获取project ID
+$ rancher projects | grep Default | awk -F ' ' '{ print $1 }'
+
+# 设置namespace到指定project
+$ kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
 ```
 
 ## K8s helm 包管理
