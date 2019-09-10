@@ -119,6 +119,7 @@ $ systemctl show --property=Environment docker
 $ snap info microk8s	# 查看microk8s安装信息
 $ sudo snap install microk8s --classic
 $ sudo snap alias microk8s.kubectl kubectl
+$ sudo snap unalias kubectl
 $ microk8s.kubectl config view --raw > $HOME/.kube/config    # 生成kubeconfig配置信息
 $ source <(microk8s.kubectl completion bash)
 ```
@@ -359,6 +360,9 @@ $ rancher login https://10.0.0.2:8443/ -t token-qv9l9:2lpthbz5knnvv55xjbj67b6v9q
 $ curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
 $ mv kubectl /usr/local/bin/
 $ chmod 755 /usr/local/bin/kubectl
+$ echo 'source <(kubectl completion bash)' >>~/.bashrc
+$ echo 'source <(kubectl completion zsh)' >>~/.zshrc
+
 $ rancher kubectl get nodes
 $ rancher kubectl get po
 $ rancher kubectl get deploy
@@ -395,11 +399,12 @@ $ kubectl apply -f yaml/app1.yaml
 $ kubectl apply -f yaml/app2.yaml
 $ kubectl apply -f yaml/nginx.yaml
 $ kubectl apply -f yaml/ingress.yaml
+$ kubectl apply -f yaml/t2.yaml
 
 # 使用目录下的所有清单文件来创建资源
-$ kubectl create -f ./yaml
+$ kubectl apply -f ./yaml
 
-$ kubectl create -f - <<EOF
+$ kubectl apply -f - <<EOF
 apiVersion: v1
 kind: Service
 metadata:
@@ -413,6 +418,38 @@ spec:
     port: 8080
     targetPort: 8080
 EOF
+
+# 获取project ID
+$ rancher projects | grep Default | awk -F ' ' '{ print $1 }'
+
+# 设置namespace到指定project
+$ kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
+```
+
+## K8s helm 包管理
+
+### helm 安装
+
+```shell
+#
+$ sudo snap install helm --classic
+```
+
+### helm 使用
+
+```shell
+# 初始化
+$ helm init
+$ helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
+
+# 搜索app
+$ helm search postgres
+# 查看app
+$ helm inspect stable/postgresql
+
+# 默认的 Chart 仓库
+$ helm repo remove stable
+$ helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
 ```
 
 ## 开发环境配置
