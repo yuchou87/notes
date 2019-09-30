@@ -1,14 +1,14 @@
-# Ceph搭建
+# Ceph 搭建
 
-> Ceph OSDs(ceph-osd)，主要用于数据存储、数据副本及恢复。搭建集群至少2个Ceph OSD 服务器
+> Ceph OSDs(ceph-osd)，主要用于数据存储、数据副本及恢复。搭建集群至少 2 个 Ceph OSD 服务器
 >
-> Ceph Monitor(ceph-mon)，主要用于监控集群状态，OSD映射及CRUSH映射
+> Ceph Monitor(ceph-mon)，主要用于监控集群状态，OSD 映射及 CRUSH 映射
 >
-> Ceph Meta Data Server(ceph-mds)，主要用于把Ceph作为文件系统
+> Ceph Meta Data Server(ceph-mds)，主要用于把 Ceph 作为文件系统
 
 ## 环境规划
 
-| 角色       | IP地址       | 主机名    |
+| 角色     | IP 地址    | 主机名 |
 | -------- | ---------- | ------ |
 | ceph-mon | 10.10.0.61 | public |
 | osd1     | 10.10.0.62 | agent1 |
@@ -23,7 +23,7 @@ $ mkfs.xfs -f /dev/sdb
 
 ## 增加分区(删除项)
 
-### fdisk操作(设置为xfs,类型为83,不使用lvm)
+### fdisk 操作(设置为 xfs,类型为 83,不使用 lvm)
 
 ```shell
 $ fdisk /dev/sdb
@@ -51,10 +51,10 @@ Partition type:
    p   primary (0 primary, 0 extended, 4 free)
    e   extended
 Select (default p): p
-Partition number (1-4, default 1): 
-First sector (2048-251658239, default 2048): 
+Partition number (1-4, default 1):
+First sector (2048-251658239, default 2048):
 Using default value 2048
-Last sector, +sectors or +size{K,M,G} (2048-251658239, default 251658239): 
+Last sector, +sectors or +size{K,M,G} (2048-251658239, default 251658239):
 Using default value 251658239
 Partition 1 of type Linux and of size 120 GiB is set
 
@@ -74,31 +74,31 @@ Command (m for help): t
 Selected partition 1
 Hex code (type L to list all codes): L
 
- 0  Empty           24  NEC DOS         81  Minix / old Lin bf  Solaris        
+ 0  Empty           24  NEC DOS         81  Minix / old Lin bf  Solaris
  1  FAT12           27  Hidden NTFS Win 82  Linux swap / So c1  DRDOS/sec (FAT-
  2  XENIX root      39  Plan 9          83  Linux           c4  DRDOS/sec (FAT-
  3  XENIX usr       3c  PartitionMagic  84  OS/2 hidden C:  c6  DRDOS/sec (FAT-
- 4  FAT16 <32M      40  Venix 80286     85  Linux extended  c7  Syrinx         
- 5  Extended        41  PPC PReP Boot   86  NTFS volume set da  Non-FS data    
+ 4  FAT16 <32M      40  Venix 80286     85  Linux extended  c7  Syrinx
+ 5  Extended        41  PPC PReP Boot   86  NTFS volume set da  Non-FS data
  6  FAT16           42  SFS             87  NTFS volume set db  CP/M / CTOS / .
- 7  HPFS/NTFS/exFAT 4d  QNX4.x          88  Linux plaintext de  Dell Utility   
- 8  AIX             4e  QNX4.x 2nd part 8e  Linux LVM       df  BootIt         
- 9  AIX bootable    4f  QNX4.x 3rd part 93  Amoeba          e1  DOS access     
- a  OS/2 Boot Manag 50  OnTrack DM      94  Amoeba BBT      e3  DOS R/O        
- b  W95 FAT32       51  OnTrack DM6 Aux 9f  BSD/OS          e4  SpeedStor      
- c  W95 FAT32 (LBA) 52  CP/M            a0  IBM Thinkpad hi eb  BeOS fs        
- e  W95 FAT16 (LBA) 53  OnTrack DM6 Aux a5  FreeBSD         ee  GPT            
+ 7  HPFS/NTFS/exFAT 4d  QNX4.x          88  Linux plaintext de  Dell Utility
+ 8  AIX             4e  QNX4.x 2nd part 8e  Linux LVM       df  BootIt
+ 9  AIX bootable    4f  QNX4.x 3rd part 93  Amoeba          e1  DOS access
+ a  OS/2 Boot Manag 50  OnTrack DM      94  Amoeba BBT      e3  DOS R/O
+ b  W95 FAT32       51  OnTrack DM6 Aux 9f  BSD/OS          e4  SpeedStor
+ c  W95 FAT32 (LBA) 52  CP/M            a0  IBM Thinkpad hi eb  BeOS fs
+ e  W95 FAT16 (LBA) 53  OnTrack DM6 Aux a5  FreeBSD         ee  GPT
  f  W95 Ext'd (LBA) 54  OnTrackDM6      a6  OpenBSD         ef  EFI (FAT-12/16/
 10  OPUS            55  EZ-Drive        a7  NeXTSTEP        f0  Linux/PA-RISC b
-11  Hidden FAT12    56  Golden Bow      a8  Darwin UFS      f1  SpeedStor      
-12  Compaq diagnost 5c  Priam Edisk     a9  NetBSD          f4  SpeedStor      
-14  Hidden FAT16 <3 61  SpeedStor       ab  Darwin boot     f2  DOS secondary  
-16  Hidden FAT16    63  GNU HURD or Sys af  HFS / HFS+      fb  VMware VMFS    
-17  Hidden HPFS/NTF 64  Novell Netware  b7  BSDI fs         fc  VMware VMKCORE 
+11  Hidden FAT12    56  Golden Bow      a8  Darwin UFS      f1  SpeedStor
+12  Compaq diagnost 5c  Priam Edisk     a9  NetBSD          f4  SpeedStor
+14  Hidden FAT16 <3 61  SpeedStor       ab  Darwin boot     f2  DOS secondary
+16  Hidden FAT16    63  GNU HURD or Sys af  HFS / HFS+      fb  VMware VMFS
+17  Hidden HPFS/NTF 64  Novell Netware  b7  BSDI fs         fc  VMware VMKCORE
 18  AST SmartSleep  65  Novell Netware  b8  BSDI swap       fd  Linux raid auto
-1b  Hidden W95 FAT3 70  DiskSecure Mult bb  Boot Wizard hid fe  LANstep        
-1c  Hidden W95 FAT3 75  PC/IX           be  Solaris boot    ff  BBT            
-1e  Hidden W95 FAT1 80  Old Minix      
+1b  Hidden W95 FAT3 70  DiskSecure Mult bb  Boot Wizard hid fe  LANstep
+1c  Hidden W95 FAT3 75  PC/IX           be  Solaris boot    ff  BBT
+1e  Hidden W95 FAT1 80  Old Minix
 Hex code (type L to list all codes): 8e
 Changed type of partition 'Linux' to 'Linux LVM'
 
@@ -117,13 +117,13 @@ $ pvdisplay
   PV Name               /dev/sda2
   VG Name               cl
   PV Size               119.00 GiB / not usable 3.00 MiB
-  Allocatable           yes 
+  Allocatable           yes
   PE Size               4.00 MiB
   Total PE              30463
   Free PE               1
   Allocated PE          30462
   PV UUID               WowOtH-kQn4-pIex-Oq8A-d56r-TneZ-QdvyJw
-   
+
 $ pvcreate /dev/sdb1
   Physical volume "/dev/sdb1" successfully created.
 ```
@@ -134,7 +134,7 @@ $ pvcreate /dev/sdb1
 $ vgdisplay
   --- Volume group ---
   VG Name               cl
-  System ID             
+  System ID
   Format                lvm2
   Metadata Areas        1
   Metadata Sequence No  4
@@ -152,7 +152,7 @@ $ vgdisplay
   Alloc PE / Size       30462 / 118.99 GiB
   Free  PE / Size       1 / 4.00 MiB
   VG UUID               GONqjj-v1By-Lks8-c3so-OQHc-bXxC-XBdnFE
-   
+
 $ vgcreate ceph /dev/sdb1
   Volume group "ceph" successfully created
 ```
@@ -162,7 +162,7 @@ $ vgcreate ceph /dev/sdb1
 ```shell
 $ lvcreate -l 100%FREE -n dat ceph
   Logical volume "dat" created.
-$ lvdisplay 
+$ lvdisplay
   --- Logical volume ---
   LV Path                /dev/ceph/dat
   LV Name                dat
@@ -179,7 +179,7 @@ $ lvdisplay
   Read ahead sectors     auto
   - currently set to     8192
   Block device           253:3
-   
+
   --- Logical volume ---
   LV Path                /dev/cl/swap
   LV Name                swap
@@ -196,7 +196,7 @@ $ lvdisplay
   Read ahead sectors     auto
   - currently set to     8192
   Block device           253:1
-   
+
   --- Logical volume ---
   LV Path                /dev/cl/root
   LV Name                root
@@ -213,7 +213,7 @@ $ lvdisplay
   Read ahead sectors     auto
   - currently set to     8192
   Block device           253:0
-   
+
   --- Logical volume ---
   LV Path                /dev/cl/data
   LV Name                data
@@ -246,7 +246,7 @@ log      =internal log           bsize=4096   blocks=15359, version=2
          =                       sectsz=512   sunit=0 blks, lazy-count=1
 realtime =none                   extsz=4096   blocks=0, rtextents=0
 $ mkdir /dat
-$ cat /etc/fstab 
+$ cat /etc/fstab
 
 #
 # /etc/fstab
@@ -262,7 +262,7 @@ UUID=41382b6f-3557-4393-bbd3-3961c0d2b8e0 /boot                   xfs     defaul
 /dev/mapper/ceph-dat     /dat                   xfs     defaults        0 0
 ```
 
-### 卸载LVM卷组
+### 卸载 LVM 卷组
 
 ```shell
 $ umount /dat
@@ -271,18 +271,18 @@ $ vgremove /dev/ceph
 $ pvremove /dev/sdb1
 ```
 
-### 缩小LVM卷组
+### 缩小 LVM 卷组
 
 ```shell
 $ umount /data/
 $ lvremove /dev/centos/data
 $ lvcreate -L 300G -n data centos
-$ lvdisplay 
+$ lvdisplay
 $ lvcreate -l 100%FREE -n ceph centos
 $ lvdisplay
 $ mkfs.xfs /dev/centos/ceph
 $ mkfs.xfs /dev/centos/data
-$ vi /etc/fstab 
+$ vi /etc/fstab
 $ mkdir /ceph
 $ mount /dev/mapper/centos-ceph /ceph
 $ mount /dev/mapper/centos-data /data
@@ -329,7 +329,7 @@ $ systemctl start ntpd && systemctl enable ntpd				# 启用ntp
 $ timedatectl
 ```
 
-## SSH免登陆配置(public)
+## SSH 免登陆配置(public)
 
 ```shell
 $ su - cephuser
@@ -344,9 +344,9 @@ $ scp .ssh/id_rsa .ssh/id_rsa.pub cephuser@agent1:/home/cephuser/.ssh/
 $ scp .ssh/id_rsa .ssh/id_rsa.pub cephuser@agent2:/home/cephuser/.ssh/
 ```
 
-## ceph-admin安装(public)
+## ceph-admin 安装(public)
 
-### ceph安装源
+### ceph 安装源
 
 ```shell
 $ sudo su - cephuser
@@ -366,7 +366,7 @@ $ sudo yum makecache
 $ sudo yum update -y
 ```
 
-### 安装ceph-deploy
+### 安装 ceph-deploy
 
 ```shell
 $ sudo yum install python-devel -y
@@ -376,7 +376,7 @@ $ sudo pip install --upgrade ceph-deploy -i https://pypi.douban.com/simple/
 $ ceph-deploy --version
 ```
 
-### 创建Monitor
+### 创建 Monitor
 
 ```shell
 $ mkdir cluster
@@ -402,7 +402,7 @@ $ ceph-deploy new public agent1 agent2
 [ceph_deploy.new][DEBUG ] Creating new cluster named ceph
 [ceph_deploy.new][INFO  ] making sure passwordless SSH succeeds
 [public][DEBUG ] connection detected need for sudo
-[public][DEBUG ] connected to host: public 
+[public][DEBUG ] connected to host: public
 [public][DEBUG ] detect platform information from remote host
 [public][DEBUG ] detect machine type
 [public][DEBUG ] find the location of an executable
@@ -421,14 +421,14 @@ public network = 10.10.0.0/16
 osd pool default size = 2
 ```
 
-## 安装ceph
+## 安装 ceph
 
 ```shell
 # public主机操作
 $ ceph-deploy install public agent1 agent2
 ```
 
-## 安装ceph-mon(public)
+## 安装 ceph-mon(public)
 
 ```shell
 $ ceph-deploy mon create-initial
@@ -436,7 +436,7 @@ $ ceph-deploy --overwrite-conf mon create-initial	# 如提示ceph.conf已存在�
 $ ceph-deploy gatherkeys public		# 去掉不操作
 ```
 
-## 添加osd(public)
+## 添加 osd(public)
 
 ### 分区方式
 
@@ -459,7 +459,7 @@ $ ceph-deploy disk list agent1 agent2
 [ceph_deploy.cli][INFO  ]  default_release               : False
 [ceph_deploy.cli][INFO  ]  disk                          : [('agent1', None, None), ('agent2', None, None)]
 [agent1][DEBUG ] connection detected need for sudo
-[agent1][DEBUG ] connected to host: agent1 
+[agent1][DEBUG ] connected to host: agent1
 [agent1][DEBUG ] detect platform information from remote host
 [agent1][DEBUG ] detect machine type
 [agent1][DEBUG ] find the location of an executable
@@ -476,7 +476,7 @@ $ ceph-deploy disk list agent1 agent2
 [agent1][DEBUG ] /dev/sdb other, xfs
 [agent1][DEBUG ] /dev/sr0 other, unknown
 [agent2][DEBUG ] connection detected need for sudo
-[agent2][DEBUG ] connected to host: agent2 
+[agent2][DEBUG ] connected to host: agent2
 [agent2][DEBUG ] detect platform information from remote host
 [agent2][DEBUG ] detect machine type
 [agent2][DEBUG ] find the location of an executable
@@ -514,7 +514,7 @@ $ ceph-deploy disk zap agent1:/dev/sdb agent2:/dev/sdb
 [ceph_deploy.cli][INFO  ]  disk                          : [('agent1', '/dev/sdb', None), ('agent2', '/dev/sdb', None)]
 [ceph_deploy.osd][DEBUG ] zapping /dev/sdb on agent1
 [agent1][DEBUG ] connection detected need for sudo
-[agent1][DEBUG ] connected to host: agent1 
+[agent1][DEBUG ] connected to host: agent1
 [agent1][DEBUG ] detect platform information from remote host
 [agent1][DEBUG ] detect machine type
 [agent1][DEBUG ] find the location of an executable
@@ -529,7 +529,7 @@ $ ceph-deploy disk zap agent1:/dev/sdb agent2:/dev/sdb
 [agent1][DEBUG ] The operation has completed successfully.
 [ceph_deploy.osd][DEBUG ] zapping /dev/sdb on agent2
 [agent2][DEBUG ] connection detected need for sudo
-[agent2][DEBUG ] connected to host: agent2 
+[agent2][DEBUG ] connected to host: agent2
 [agent2][DEBUG ] detect platform information from remote host
 [agent2][DEBUG ] detect machine type
 [agent2][DEBUG ] find the location of an executable
@@ -544,7 +544,7 @@ $ ceph-deploy disk zap agent1:/dev/sdb agent2:/dev/sdb
 [agent2][DEBUG ] The operation has completed successfully.
 ```
 
-#### 预分配及激活OSD
+#### 预分配及激活 OSD
 
 ```shell
 $ ceph-deploy osd prepare agent1:/dev/sdb agent2:/dev/sdb
@@ -564,7 +564,7 @@ $ ceph-deploy disk list agent1 agent2
 [agent1][DEBUG ] /dev/sr0 other, unknown
 ```
 
-#### 检查agent1和agent2的分区
+#### 检查 agent1 和 agent2 的分区
 
 ```shell
 $ fdisk -l /dev/sdb
@@ -598,19 +598,19 @@ $ cd /ceph/
 $ sudo chown -R ceph.ceph osd1/
 ```
 
-#### 初始化osd
+#### 初始化 osd
 
 ```shell
 $ ceph-deploy osd prepare agent1:/ceph/osd1 agent2:/ceph/osd1
 ```
 
-#### 激活osd
+#### 激活 osd
 
 ```shell
 $ ceph-deploy osd activate agent1:/ceph/osd1 agent2:/ceph/osd1
 ```
 
-## 配置管理key(all)
+## 配置管理 key(all)
 
 ```shell
 $ ceph-deploy admin public agent1 agent2
@@ -646,9 +646,9 @@ $ ceph-deploy forgetkeys
 $ ceph-deploy purgedata public agent1 agent2
 ```
 
-# Rancher安装
+# Rancher 安装
 
-## Rancher安装
+## Rancher 安装
 
 ### 基础环境配置
 
@@ -663,7 +663,7 @@ GATEWAY=172.23.2.253
 
 ```
 
-### docker安装
+### docker 安装
 
 ```shell
 $ yum -y remove docker docker-common container-selinux
@@ -690,14 +690,14 @@ $ sudo apt install docker-ce
 
 ```
 
-### docker远程配置
+### docker 远程配置
 
 ```shell
 $ vim /usr/lib/systemd/system/docker.service
 [Service]
 Type=notify
 ExecStart=/usr/bin/dockerd -H fd:// `-H 0.0.0.0:5555` --containerd=/run/containerd/containerd.sock
-$ systemctl daemon-reload 
+$ systemctl daemon-reload
 $ systemctl start docker.service
 $ netstat -antp | grep 5555
 
@@ -706,7 +706,7 @@ $ netstat -antp | grep 5555
 $ docker -H 10.0.0.2:5555 ps
 ```
 
-### docker镜像目录修改
+### docker 镜像目录修改
 
 ```shell
 $ systemctl stop docker.service
@@ -715,13 +715,13 @@ $ ln -s /data/docker /var/lib/docker
 $ systemctl start docker.service
 ```
 
-### rancher安装(public)
+### rancher 安装(public)
 
 ```shell
 $ docker run -d -v /data/mysql:/var/lib/mysql --restart=unless-stopped -p 80:8080 rancher/server
 ```
 
-### rancher Agent安装
+### rancher Agent 安装
 
 ```shell
 $ docker run --rm --privileged -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/rancher:/var/lib/rancher rancher/agent:v1.2.6 http://10.10.0.61/v1/scripts/31357A3C458DA4E0F019:1483142400000:oGJgoB6VuWO9vlLaa3uhBANZvzE
@@ -731,7 +731,7 @@ $ sudo docker run --rm --privileged --add-host="public:172.22.1.1" -v /var/run/d
 
 ```
 
-## RDB驱动安装
+## RDB 驱动安装
 
 > 系统管理-系统配置-添加应用商店
 >
@@ -740,44 +740,42 @@ $ sudo docker run --rm --privileged --add-host="public:172.22.1.1" -v /var/run/d
 > 分支：master
 
 ```shell
-$ vi /etc/rc.local 
+$ vi /etc/rc.local
 /usr/sbin/modprobe rbd
 ```
 
-
-
-## Rancher命令行安装
+## Rancher 命令行安装
 
 ```shell
-$ tar zxvf rancher-compose-linux-amd64-v0.12.5.tar.gz 
-$ tar zxvf rancher-linux-amd64-v0.6.4.tar.gz 
+$ tar zxvf rancher-compose-linux-amd64-v0.12.5.tar.gz
+$ tar zxvf rancher-linux-amd64-v0.6.4.tar.gz
 $ cp rancher-v0.6.4/rancher /usr/local/bin/
 $ cp rancher-compose-v0.12.5/rancher-compose /usr/local/bin/
 $ rancher config
 URL []: http://10.10.0.51:8080/
-Access Key []: EC8A5D44EA65E6B73D97   
+Access Key []: EC8A5D44EA65E6B73D97
 Secret Key []: NGyZhrLj1ECVpU7jxJc3xaVEieLQZ6w6CzGxYpyB
-$ cat .rancher/cli.json 
+$ cat .rancher/cli.json
 {"accessKey":"EC8A5D44EA65E6B73D97","secretKey":"NGyZhrLj1ECVpU7jxJc3xaVEieLQZ6w6CzGxYpyB","url":"http://10.10.0.51:8080/v2-beta/schemas","environment":"1a5"}
 $ rancher config --print
 {"accessKey":"EC8A5D44EA65E6B73D97","secretKey":"NGyZhrLj1ECVpU7jxJc3xaVEieLQZ6w6CzGxYpyB","url":"http://10.10.0.51:8080/v2-beta/schemas","environment":"1a5","path":"/root/.rancher/cli.json"}
 ```
 
 > Access Key (用户名)
-> EC8A5D44EA65E6B73D97 
+> EC8A5D44EA65E6B73D97
 > Secret Key (密码)
-> NGyZhrLj1ECVpU7jxJc3xaVEieLQZ6w6CzGxYpyB 
+> NGyZhrLj1ECVpU7jxJc3xaVEieLQZ6w6CzGxYpyB
 
-## Rancher yaml文件定义
+## Rancher yaml 文件定义
 
 ### docker-compose.yml
 
 ```yaml
-version: '2'
+version: "2"
 services:
   nginx:
     ports:
-    - 8004:80/tcp
+      - 8004:80/tcp
     labels:
       io.rancher.container.pull_image: always
     tty: true
@@ -789,8 +787,8 @@ services:
     tty: true
     stdin_open: true
     links:
-    - nginx:nginx
-    - syslog:syslog
+      - nginx:nginx
+      - syslog:syslog
     image: elidaian/edsudoku-gunicorn
   syslog:
     labels:
@@ -803,7 +801,7 @@ services:
 ### rancher-compose.yml
 
 ```yaml
-version: '2'
+version: "2"
 services:
   nginx:
     scale: 1
@@ -819,24 +817,24 @@ services:
 $ rancher up -d -s order
 $ rancher stacks ls
 ID        NAME       STATE      CATALOG   SERVICES   SYSTEM    DETAIL
-1st6      kelvin     degraded             3          false     
-1st8      kong       healthy              4          false     
-1st9      zouyu      degraded             2          false     
-1st10     registry   healthy              1          false     
-1st13     Default    healthy              0          false     
-1st14     order      healthy              3          false     
+1st6      kelvin     degraded             3          false
+1st8      kong       healthy              4          false
+1st9      zouyu      degraded             2          false
+1st10     registry   healthy              1          false
+1st13     Default    healthy              0          false
+1st14     order      healthy              3          false
 $ rancher rm 1st14
 1st14
 $ rancher stacks ls
 ID        NAME       STATE      CATALOG   SERVICES   SYSTEM    DETAIL
-1st6      kelvin     degraded             3          false     
-1st8      kong       healthy              4          false     
-1st9      zouyu      degraded             2          false     
-1st10     registry   healthy              1          false     
-1st13     Default    healthy              0          false  
+1st6      kelvin     degraded             3          false
+1st8      kong       healthy              4          false
+1st9      zouyu      degraded             2          false
+1st10     registry   healthy              1          false
+1st13     Default    healthy              0          false
 ```
 
-# Rancher升级
+# Rancher 升级
 
 ```shell
 $ docker ps -a
@@ -871,7 +869,7 @@ $ curl http://registry.registry:5000/v2/		# 测试仓库
 $ curl -XGET http://registry.registry:5000/v2/_catalog
 
 # 支持http方式提交
-$ vi /etc/docker/daemon.json 
+$ vi /etc/docker/daemon.json
 {
 "registry-mirrors": ["https://registry.docker-cn.com"],
 "insecure-registries":["registry.registry:5000"]
@@ -879,7 +877,8 @@ $ vi /etc/docker/daemon.json
 $ service docker restart
 ```
 
-## Web管理界面
+## Web 管理界面
+
 ```shell
 $ yum install -y git
 $ yum install -y gcc gcc-c++ python-devel
@@ -930,10 +929,10 @@ $ curl http://registry.registry:5000/v2/_catalog
 $ docker build -t registry.registry:5000/nginx:v1.13 -t registry.registry:5000/nginx:latest .
 ```
 
-## docker-compose使用
+## docker-compose 使用
 
 ```shell
-$ cat docker-compose.yml 
+$ cat docker-compose.yml
 version: '2'
 services:
   python:
@@ -946,7 +945,7 @@ services:
 $ docker-compose up -d
 ```
 
-# Kong管理api
+# Kong 管理 api
 
 ## 基本操作
 
@@ -992,6 +991,33 @@ Access-Control-Allow-Origin: *
 Server: kong/0.11.0
 ```
 
+### 管理 upstream
+
+```shell
+# https://docs.konghq.com/1.3.x/loadbalancing/
+# create an upstream
+$ curl -X POST http://kong:8001/upstreams \
+    --data "name=address.v1.service"
+
+# add two targets to the upstream
+$ curl -X POST http://kong:8001/upstreams/address.v1.service/targets \
+    --data "target=192.168.34.15:80"
+    --data "weight=100"
+$ curl -X POST http://kong:8001/upstreams/address.v1.service/targets \
+    --data "target=192.168.34.16:80"
+    --data "weight=50"
+
+# create a Service targeting the Blue upstream
+$ curl -X POST http://kong:8001/services/ \
+    --data "name=address-service" \
+    --data "host=address.v1.service" \
+    --data "path=/address"
+
+# finally, add a Route as an entry-point into the Service
+$ curl -X POST http://kong:8001/services/address-service/routes/ \
+    --data "hosts[]=address.mydomain.com"
+```
+
 ### 测试操作
 
 ```shell
@@ -1030,7 +1056,7 @@ $ curl -i -X PATCH http://localhost:8001/certificates/zouyu.test.com \
   -d "key=`cat /opt/privkey.pem`"
 ```
 
-## HTTPS示例
+## HTTPS 示例
 
 ### 生成测试证书
 
@@ -1055,8 +1081,8 @@ openssl x509 -req -in server.csr -signkey server.key -out server.crt -sha256
 $ curl -X POST http://localhost:8001/certificates \
   -F "cert=@fullchain.pem" \
   -F "key=@privkey.pem" \
-  -F "snis=yuchou87.com,www.yuchou87.com"  
-  
+  -F "snis=yuchou87.com,www.yuchou87.com"
+
 $ curl -X POST http://localhost:8001/apis \
   -d "name=yuchou87" \
   -d "hosts=www.yuchou87.com" \
@@ -1085,12 +1111,12 @@ $ curl -i -k -v https://www.yuchou87.com:8443/index -H "Host: www.yuchou87.com"
 > User-Agent: curl/7.29.0
 > Accept: */*
 > Host: www.yuchou87.com
-> 
+>
 < HTTP/1.1 200 OK
 HTTP/1.1 200 OK
 ```
 
-# Rancher常用命令
+# Rancher 常用命令
 
 ## 常用操作
 
@@ -1109,9 +1135,9 @@ $ rancher hosts
 
 ID        HOSTNAME   STATE     CONTAINERS   IP           LABELS    DETAIL
 
-1h2       server53   active    11           10.10.0.53             
+1h2       server53   active    11           10.10.0.53
 
-1h3       server52   active    17           10.10.0.52 
+1h3       server52   active    17           10.10.0.52
 ```
 
 ### 查看所有服务
@@ -1121,21 +1147,21 @@ $ rancher ps -a
 
 ID        TYPE      NAME                       IMAGE                 STATE          SCALE     SYSTEM    ENDPOINTS   DETAIL
 
-1s18      service   kong/kong-database         cassandra:latest      healthy        1/1       false                 
+1s18      service   kong/kong-database         cassandra:latest      healthy        1/1       false
 
-1s19      service   kong/cassandra-migration   kong:latest           started-once   1/1       false                 
+1s19      service   kong/cassandra-migration   kong:latest           started-once   1/1       false
 
-1s20      service   kong/kong                  kong:latest           healthy        1/1       false                 
+1s20      service   kong/kong                  kong:latest           healthy        1/1       false
 
-1s23      service   kelvin/nginx8988           nginx:latest          healthy        1/1       false                 
+1s23      service   kelvin/nginx8988           nginx:latest          healthy        1/1       false
 
-1s26      service   kong/kong-dashboard        pgbi/kong-dashboard   healthy        1/1       false                 
+1s26      service   kong/kong-dashboard        pgbi/kong-dashboard   healthy        1/1       false
 
-1s27      service   zouyu/test                 ubuntu:14.04.3        inactive       1/1       false                 
+1s27      service   zouyu/test                 ubuntu:14.04.3        inactive       1/1       false
 
-1s28      service   kelvin/nginx8987           nginx:latest          healthy        1/1       false                 
+1s28      service   kelvin/nginx8987           nginx:latest          healthy        1/1       false
 
-1s38      service   zouyu/nginx8004            nginx                 healthy        1/1       false                 
+1s38      service   zouyu/nginx8004            nginx                 healthy        1/1       false
 
 1s39      service   registry/registry          registry:2            healthy        1/1       false
 ```
@@ -1147,25 +1173,25 @@ $ rancher ps -c
 
 ID        NAME                    IMAGE                  STATE     HOST      IP              DOCKER         DETAIL
 
-1i10      rancher-agent           rancher/agent:v1.2.6   running   1h2                       6d0a385b1a71   
+1i10      rancher-agent           rancher/agent:v1.2.6   running   1h2                       6d0a385b1a71
 
-1i1226    rancher-agent           rancher/agent:v1.2.6   running   1h3                       25bd45aaa8a0   
+1i1226    rancher-agent           rancher/agent:v1.2.6   running   1h3                       25bd45aaa8a0
 
-1i1236    kong-kong-database-1    cassandra:latest       running   1h3       10.42.202.96    54e9f30c5993   
+1i1236    kong-kong-database-1    cassandra:latest       running   1h3       10.42.202.96    54e9f30c5993
 
-1i1237    kong-kong-1             kong:latest            running   1h3       10.42.177.160   54bdc439457d   
+1i1237    kong-kong-1             kong:latest            running   1h3       10.42.177.160   54bdc439457d
 
-1i1241    kong-kong-dashboard-1   pgbi/kong-dashboard    running   1h3       10.42.16.66     92da2ef27167   
+1i1241    kong-kong-dashboard-1   pgbi/kong-dashboard    running   1h3       10.42.16.66     92da2ef27167
 
-1i1289    kelvin-nginx8988-1      nginx:latest           running   1h3       10.42.170.157   2a63bad8d43d   
+1i1289    kelvin-nginx8988-1      nginx:latest           running   1h3       10.42.170.157   2a63bad8d43d
 
-1i1290    zouyu-nginx8004-1       nginx                  running   1h3       10.42.67.254    a7efe4bffd34   
+1i1290    zouyu-nginx8004-1       nginx                  running   1h3       10.42.67.254    a7efe4bffd34
 
-1i1291    kelvin-nginx8987-1      nginx:latest           running   1h3       10.42.205.79    602eb8166aa8   
+1i1291    kelvin-nginx8987-1      nginx:latest           running   1h3       10.42.205.79    602eb8166aa8
 
-1i1298    registry-registry-1     registry:2             healthy   1h2       10.42.176.105   4bba309ccb1d   
+1i1298    registry-registry-1     registry:2             healthy   1h2       10.42.176.105   4bba309ccb1d
 
-1i1300    c7                      centos                 running   1h3       10.42.22.50     392e1e35ae0d 
+1i1300    c7                      centos                 running   1h3       10.42.22.50     392e1e35ae0d
 ```
 
 ### 查看指定服务的容器
@@ -1175,12 +1201,12 @@ $ rancher ps 1s5
 
 ID        NAME                                 IMAGE                            STATE     HOST      IP        DOCKER         DETAIL
 
-1i1223    network-services-network-manager-1   rancher/network-manager:v0.7.8   running   1h3                 97194bd338b5   
+1i1223    network-services-network-manager-1   rancher/network-manager:v0.7.8   running   1h3                 97194bd338b5
 
-1i1295    network-services-network-manager-2   rancher/network-manager:v0.7.8   running   1h2                 cdd786fe6583  
+1i1295    network-services-network-manager-2   rancher/network-manager:v0.7.8   running   1h2                 cdd786fe6583
 ```
 
-### 查看服务或容器logs
+### 查看服务或容器 logs
 
 ```shell
 $ rancher logs --tail 50 1i10
@@ -1220,15 +1246,15 @@ $ rancher stop <stackName>/<serviceName>
 $ rancher rm <ID>
 ```
 
-### 查看/创建stack
+### 查看/创建 stack
 
 ```shell
 #List all stacks
 $ rancher stacks ls
 ID        NAME        STATE      CATALOG                           SYSTEM    DETAIL
-1e1       zookeeper   healthy    catalog://community:zookeeper:1   false     
-1e2       Default     degraded                                     false     
-1e3       App1        healthy                                      false  
+1e1       zookeeper   healthy    catalog://community:zookeeper:1   false
+1e2       Default     degraded                                     false
+1e3       App1        healthy                                      false
 
 # List only stack IDs
 $ rancher stacks ls -q
@@ -1244,14 +1270,14 @@ $ rancher stacks create NewStack -e
 $ rancher stacks create NewStack -f dc.yml -r rc.yml --start
 ```
 
-### 启动stack
+### 启动 stack
 
 ```shell
 # Add in -d at the end to not block and log
 $ rancher up -s <stackName> -d
 ```
 
-## catalog操作
+## catalog 操作
 
 ### ls
 
@@ -1276,7 +1302,7 @@ $ rancher catalog install library/route53:v0.6.0-rancher1 --name route53
 $ rancher catalog install library/route53:v0.6.0-rancher1 --name route53 --system
 ```
 
-## config操作
+## config 操作
 
 ```shell
 $ rancher config
@@ -1295,13 +1321,13 @@ INFO[0017] Saving config to /Users/<username>/.rancher/cli.json
 $ rancher config --print
 ```
 
-## docker操作
+## docker 操作
 
 ```shell
 $ rancher --host 1h1 docker ps
 ```
 
-## environment操作
+## environment 操作
 
 ### ls
 
@@ -1337,14 +1363,14 @@ $ rancher env rm newk8sEnv
 $ rancher env rm 1a20
 ```
 
-## exec操作
+## exec 操作
 
 ```shell
 # Exec into a container
 $ rancher exec -i -t 1i10
 ```
 
-## export操作
+## export 操作
 
 ```shell
 # Provide the docker-compose.yml and rancher-compose.yml for
@@ -1353,7 +1379,7 @@ $ rancher export mystack > files.tar
 $ rancher export -f files.tar mystack
 ```
 
-## host操作
+## host 操作
 
 ```shell
 $ rancher hosts ls
@@ -1366,15 +1392,15 @@ ID        HOSTNAME      STATE     IP
 1h6       host-6        active    111.222.333.999
 # Only display the host IDs
 $ rancher hosts ls -q
-1h1       
-1h2      
-1h3      
-1h4       
-1h5       
+1h1
+1h2
+1h3
+1h4
+1h5
 1h6
 ```
 
-## logs操作
+## logs 操作
 
 ```shell
 # Get the logs for the last 50 lines using container ID
@@ -1384,7 +1410,7 @@ $ rancher logs --tail 50 <ID>
 $ rancher logs -f <stackName>/<serviceName>
 ```
 
-## ps操作
+## ps 操作
 
 ```shell
 # List all the services
@@ -1395,9 +1421,9 @@ ID        TYPE      NAME           IMAGE     STATE        SCALE     ENDPOINTS   
 # List all the containers instead of services
 $ rancher ps -c
 ID        NAME             IMAGE                           STATE     HOST      DETAIL
-1i1       Default_blog_1   ghost                           running   1h1       
-1i2       Default_blog_2   ghost                           running   1h2       
-1i3       Default_blog_3   ghost                           running   1h3  
+1i1       Default_blog_1   ghost                           running   1h1
+1i2       Default_blog_2   ghost                           running   1h2
+1i3       Default_blog_3   ghost                           running   1h3
 ```
 
 ### RESTART 操作
@@ -1410,13 +1436,13 @@ $ rancher restart <ID>
 $ rancher restart <stackName>/<serviceName>
 ```
 
-## rm操作
+## rm 操作
 
 ```shell
 $ rancher rm <ID>
 ```
 
-## run操作
+## run 操作
 
 ```shell
 $ rancher run --name App2/app nginx
@@ -1428,24 +1454,24 @@ $ rancher -p 2368:2368 --name blog ghost
 1s5
 ```
 
-## scale操作
+## scale 操作
 
 ```shell
 $ rancher scale <stackName>/<serviceName>=5 <serviceID>=3
 ```
 
-## volume操作
+## volume 操作
 
 ```shell
 $ rancher volumes ls
 ID        NAME                       STATE      DRIVER        DETAIL
-1v1                                  active                   
-1v2                                  active                   
-1v3                                  detached                 
-1v4                                  active                   
-1v5                                  detached                 
-1v6                                  detached                 
-1v7       rancher-agent-state        active     local   
+1v1                                  active
+1v2                                  active
+1v3                                  detached
+1v4                                  active
+1v5                                  detached
+1v6                                  detached
+1v7       rancher-agent-state        active     local
 
 $ rancher volumes rm <VOLUME_ID>
 
@@ -1453,7 +1479,7 @@ $ rancher volumes rm <VOLUME_ID>
 $ rancher volume create NewVolume --driver rancher-nfs
 ```
 
-## inspect操作
+## inspect 操作
 
 ```shell
 # Inspect by ID of service, container, host
@@ -1463,7 +1489,7 @@ $ rancher inspect <ID>
 $ rancher inspect <stackName>/<serviceName>
 ```
 
-## wait操作
+## wait 操作
 
 ```shell
 $ rancher start 1i1
@@ -1472,4 +1498,4 @@ $ rancher wait 1i1
 
 # 参考资料
 
-> ceph安装:https://www.howtoforge.com/tutorial/how-to-build-a-ceph-cluster-on-centos-7/#adding-osds-to-the-cluster
+> ceph 安装:https://www.howtoforge.com/tutorial/how-to-build-a-ceph-cluster-on-centos-7/#adding-osds-to-the-cluster
