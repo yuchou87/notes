@@ -4,7 +4,7 @@
 
 ### 1. Golang 入门
 
-#### main.go
+#### 1.1 main.go
 
 ```go
 package main
@@ -19,7 +19,7 @@ func main() {
 
 ```
 
-#### 运行
+#### 1.2 运行
 
 ```shell
 # 查看go语言版本
@@ -180,7 +180,7 @@ const meaningOfLife = 42
 
 ### 3. 集合类型
 
-#### Arrays
+#### 3.1 Arrays
 
 ```go
 // 定义一个空的字符串array
@@ -193,7 +193,7 @@ fmt.Println(days[0])
 fmt.Println(days[5])
 ```
 
-#### 3.1 Slice
+#### 3.2 Slice
 
 > 三个重要的概念：points、length 和 capacity
 
@@ -205,7 +205,7 @@ weekdays := days[0:5]
 fmt.Println(weekdays)
 ```
 
-#### 3.2 Maps
+#### 3.3 Maps
 
 > 使用 hash 表
 
@@ -220,7 +220,7 @@ youtubeSubscribers: = map[string]int{
 fmt.Println(youtubeSubscribers["MKBHD"])
 ```
 
-#### 3.3 Structs
+#### 3.4 Structs
 
 ```go
 // 定义person结构体
@@ -239,7 +239,7 @@ elliot := Person{name: "Elliot", age: 24}
 elliot.age = 18
 ```
 
-#### 3.4 Nested Structs（嵌套）
+#### 3.5 Nested Structs（嵌套）
 
 ```go
 package main
@@ -2117,7 +2117,7 @@ func main() {
 
 ### 2. Protocol Buffer 使用
 
-#### 2.1 简单示例 1
+#### 2.1 简单示例 
 
 ##### 2.1.1 person.proto
 
@@ -2547,7 +2547,7 @@ func main() {
 
 ```
 
-#### decrypt.go
+#### 4.2 decrypt.go
 
 ```go
 package main
@@ -2724,7 +2724,7 @@ func main() {
 
 > 通过定义查询结构，可以减少非必要的数据
 
-#### 简单示例
+#### 简单示例1
 
 ```go
 package main
@@ -2938,7 +2938,7 @@ func main() {
 //{"data":{"list":[{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial"},{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial - Part 2"}]}}
 ```
 
-#### 简单示例(db)
+#### 简单示例3(db)
 
 ```go
 package main
@@ -3528,7 +3528,7 @@ func main() {
 
 #### 8.1 Set/Get 操作
 
-```golang
+```go
 package main
 
 import (
@@ -3570,7 +3570,7 @@ func main() {
 
 #### 8.2 存储复杂数据
 
-```golang
+```go
 package main
 
 import (
@@ -3621,7 +3621,7 @@ func main() {
 
 #### 1.1 main.go
 
-```golang
+```go
 package main
 
 import "fmt"
@@ -3640,7 +3640,7 @@ func main() {
 
 ##### 1.2.1 简单示例
 
-```golang
+```go
 package main
 
 import "testing"
@@ -3656,7 +3656,7 @@ func Test(t *testing.T) {
 
 ##### 1.2.2 简单示例(数据驱动测试)
 
-```golang
+```go
 package main
 
 import "testing"
@@ -3716,7 +3716,7 @@ HTML output written to /tmp/cover483288136/coverage.html
 
 > 参考 strings 包的 strings_test.go 测试代码
 
-```golang
+```go
 type IndexTest struct {
     s   string
     sep string
@@ -3744,7 +3744,7 @@ var lastIndexTests = []IndexTest{
 
 > 标准库 src/archive/tar 内的 testdata 目录，如 reader_test.go
 
-```golang
+```go
 func TestReader(t *testing.T) {
     vectors := []struct {
         file    string    // Test input file
@@ -3786,7 +3786,7 @@ func TestReader(t *testing.T) {
 
 #### 2.3 Mock HTTP 请求
 
-```golang
+```go
 package main_test
 
 import (
@@ -3830,7 +3830,7 @@ func TestHttp(t *testing.T) {
 
 ##### 2.5.1 main_integration_test.go
 
-```golang
+```go
 // +build integration
 
 package main_test
@@ -3847,7 +3847,7 @@ func TestMainIntegration(t *testing.T) {
 
 ##### 2.5.2 运行
 
-```golang
+```shell
 $ go test -tags=integration
 ```
 
@@ -3857,7 +3857,7 @@ $ go test -tags=integration
 
 ##### 3.1.1 main.go
 
-```golang
+```go
 package main
 
 import (
@@ -3877,7 +3877,7 @@ func main() {
 
 ##### 3.1.2 main_test.go
 
-```golang
+```go
 package main
 
 import (
@@ -3910,7 +3910,7 @@ ok      github.com/yuchou87/learning-golang/04-tests    1.669s
 
 ##### 3.2.1 main_test.go
 
-```golang
+```go
 package main
 
 import (
@@ -3977,7 +3977,7 @@ ok      github.com/yuchou87/learning-golang/04-tests    0.837s
 
 ##### 3.3.1 main_test.go
 
-```golang
+```go
 package main
 
 import (
@@ -4009,3 +4009,192 @@ BenchmarkCalculateNegative1-4           2000000000               0.80 ns/op
 PASS
 ok      github.com/yuchou87/learning-golang/04-tests    5.005s
 ```
+
+### 4. 使用 Testify
+
+#### 4.1 简单示例
+
+##### 4.1.1 main_test.go
+
+```go
+package main
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestCalculate(t *testing.T) {
+	assert.Equal(t, Calculate(2), 4)
+}
+```
+
+##### 4.1.2 运行
+
+```shell
+$ go test -v
+=== RUN   TestCalculate
+--- PASS: TestCalculate (0.00s)
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.003s
+```
+
+#### 4.2 其他判断条件
+
+> NotEqual、NotNil、Nil 等
+
+```go
+func TestStatusNotDown(t *testing.T) {
+  assert.NotEqual(t, status, "down")
+}
+```
+
+#### 4.3 结合数据驱动测试
+
+```go
+package main
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestCalculate(t *testing.T) {
+	assert := assert.New(t)
+
+	var tests = []struct {
+		input    int
+		expected int
+	}{
+		{2, 4},
+		{-1, 1},
+		{0, 2},
+		{-5, -3},
+		{99999, 100001},
+	}
+
+	for _, test := range tests {
+		assert.Equal(Calculate(test.input), test.expected)
+	}
+}
+
+```
+
+#### 4.4 Mock 示例
+
+##### 4.4.1 main.go
+
+```go
+package main
+
+import (
+    "fmt"
+)
+
+// MessageService handles notifying clients they have
+// been charged
+type MessageService interface {
+    SendChargeNotification(int) error
+}
+
+// SMSService is our implementation of MessageService
+type SMSService struct{}
+
+// MyService uses the MessageService to notify clients
+type MyService struct {
+    messageService MessageService
+}
+
+// SendChargeNotification notifies clients they have been
+// charged via SMS
+// This is the method we are going to mock
+func (sms SMSService) SendChargeNotification(value int) error {
+    fmt.Println("Sending Production Charge Notification")
+    return nil
+}
+
+// ChargeCustomer performs the charge to the customer
+// In a real system we would maybe mock this as well
+// but here, I want to make some money every time I run my tests
+func (a MyService) ChargeCustomer(value int) error {
+    a.messageService.SendChargeNotification(value)
+    fmt.Printf("Charging Customer For the value of %d\n", value)
+    return nil
+}
+
+// A "Production" Example
+func main() {
+    fmt.Println("Hello World")
+
+    smsService := SMSService{}
+    myService := MyService{smsService}
+    myService.ChargeCustomer(100)
+}
+```
+
+##### 4.4.2 main_test.go
+
+```go
+package main
+
+import (
+    "fmt"
+    "testing"
+
+    "github.com/stretchr/testify/mock"
+)
+
+// smsServiceMock
+type smsServiceMock struct {
+    mock.Mock
+}
+
+// Our mocked smsService method
+func (m *smsServiceMock) SendChargeNotification(value int) bool {
+    fmt.Println("Mocked charge notification function")
+    fmt.Printf("Value passed in: %d\n", value)
+  // this records that the method was called and passes in the value
+  // it was called with
+  args := m.Called(value)
+  // it then returns whatever we tell it to return
+  // in this case true to simulate an SMS Service Notification
+  // sent out
+    return args.Bool(0)
+}
+
+// we need to satisfy our MessageService interface
+// which sadly means we have to stub out every method
+// defined in that interface
+func (m *smsServiceMock) DummyFunc() {
+    fmt.Println("Dummy")
+}
+
+// TestChargeCustomer is where the magic happens
+// here we create our SMSService mock
+func TestChargeCustomer(t *testing.T) {
+    smsService := new(smsServiceMock)
+
+  // we then define what should be returned from SendChargeNotification
+  // when we pass in the value 100 to it. In this case, we want to return
+  // true as it was successful in sending a notification
+    smsService.On("SendChargeNotification", 100).Return(true)
+
+  // next we want to define the service we wish to test
+  myService := MyService{smsService}
+  // and call said method
+    myService.ChargeCustomer(100)
+
+  // at the end, we verify that our myService.ChargeCustomer
+  // method called our mocked SendChargeNotification method
+    smsService.AssertExpectations(t)
+}
+```
+
+#### 4.5 参考资料
+
+> 1. https://github.com/vektra/mockery
+> 2. https://github.com/stretchr/testify
+> 3. https://github.com/jaytaylor/mockery-example
+> 4. https://tutorialedge.net/golang/improving-your-tests-with-testify-go/
