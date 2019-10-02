@@ -2,7 +2,7 @@
 
 ## Part1 - 基础
 
-### 1. Golang入门
+### 1. Golang 入门
 
 #### main.go
 
@@ -43,14 +43,14 @@ $ go build main.go
 
 #### 2.1 数据类型
 
-1. 基本类型，如int和string等
-2. 集合类型，如array和struct等
-3. 引用类型，如pointer和slice等
+1. 基本类型，如 int 和 string 等
+2. 集合类型，如 array 和 struct 等
+3. 引用类型，如 pointer 和 slice 等
 4. 接口类型，标准的接口类型
 
 #### 2.2 Intergers
 
-> 所有的数字类型，默认值为0
+> 所有的数字类型，默认值为 0
 
 ```go
 // 无符号uint8，可以存储 0-255
@@ -85,7 +85,7 @@ func main() {
 
 ```
 
-#### 2.3 标准int类型
+#### 2.3 标准 int 类型
 
 ##### 2.3.1 类型转换
 
@@ -123,7 +123,7 @@ fmt.Println(maxFloat32+10)
 fmt.Println(maxFloat32+200000)
 ```
 
-##### 2.4.1 float和int互转
+##### 2.4.1 float 和 int 互转
 
 ```go
 // int转换float
@@ -135,7 +135,7 @@ var myfloat2 float64
 myint2 := int(myflat2)
 ```
 
-#### 2.5 Bool类型
+#### 2.5 Bool 类型
 
 > true 或 false
 
@@ -165,14 +165,14 @@ if isTrue || isFalse {
 }
 ```
 
-#### 2.6 String类型
+#### 2.6 String 类型
 
 ```go
 var myName string
 myName = "Elliot Forbes"
 ```
 
-#### 2.7 Constant类型
+#### 2.7 Constant 类型
 
 ```go
 const meaningOfLife = 42
@@ -195,7 +195,7 @@ fmt.Println(days[5])
 
 #### 3.1 Slice
 
-> 三个重要的概念：points、length和capacity
+> 三个重要的概念：points、length 和 capacity
 
 ```go
 days := [...]string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
@@ -207,7 +207,7 @@ fmt.Println(weekdays)
 
 #### 3.2 Maps
 
-> 使用hash表
+> 使用 hash 表
 
 ```go
 youtubeSubscribers: = map[string]int{
@@ -251,18 +251,18 @@ func main() {
         name 	string
         age 	int
     }
-    
+
     type Team struct {
         name 	string
         players [2]Person
     }
-    
+
     // 声明空 `Team` 结构体
     var myTeam Team
     fmt.Println(myTeam)
-    
+
     players := [...]Person{Person{name: "Forrest"}, Person{name: "Gordon"}}
-    
+
     celtic := Team{name: "Celtic FC", players: players}
     fmt.Println(celtic)
 }
@@ -340,7 +340,7 @@ import (
 
 func addOne() func() int {
     var x int
-    
+
     // 匿名函数返回int值
     return func() int {
         // 匿名函数访问父函数的x变量
@@ -362,7 +362,7 @@ func main() {
 
 #### 5.1 简单示例
 
-> 一般情况下，方法类型是复制一份数据做参数传递。指针类型，可以避免这种问题  `func (pointer *Pointer) myMethod()`
+> 一般情况下，方法类型是复制一份数据做参数传递。指针类型，可以避免这种问题 `func (pointer *Pointer) myMethod()`
 
 ```go
 package main
@@ -393,7 +393,7 @@ func main() {
 
 #### 5.2 函数和方法
 
-> 函数需要携带Guitarist作为参数使用，然后是具体参考
+> 函数需要携带 Guitarist 作为参数使用，然后是具体参考
 
 ```go
 func UpdateGuitarist(guitarist *Guitarist, params ParamsStruct) {
@@ -404,7 +404,7 @@ func UpdateGuitarist(guitarist *Guitarist, params ParamsStruct) {
 UpdateGuitarist(guitarist, params)
 ```
 
-> 方法只需要具体参考，类似python的self
+> 方法只需要具体参考，类似 python 的 self
 
 ```go
 func (g *Guitarist) Update(params ParamsStruct) {
@@ -418,7 +418,7 @@ myGuitarist.Update(params)
 
 #### 6.1 基本示例
 
->interface{} 通常允许将任何内容传递给函数或方法
+> interface{} 通常允许将任何内容传递给函数或方法
 
 ```go
 package main
@@ -434,14 +434,14 @@ func myFunc(a interface{}) {
 func main() {
     var my_age int
     my_age = 25
-    
+
     myFunc(my_age)
 }
 ```
 
 #### 6.2 定义接口
 
-> 定义一个接口，则必须要实现该interface类型中定义的所有功能和方法
+> 定义一个接口，则必须要实现该 interface 类型中定义的所有功能和方法
 
 ```go
 package main
@@ -474,16 +474,16 @@ func main() {
     var player BaseGuitarist
     player.Name = "Paul"
     player.PlayGuitar()
-    
+
     var player2 AcousticGuitarist
     player2.Name = "Ringo"
     player2.PlayGuitar()
-    
+
     var guitarists []Guitarist
     guitarists = append(guitarists, player)
     guitarists = append(guitarists, player2)
-    
-    
+
+
 	for _, g := range guitarists {
 		g.PlayGuitar()
 	}
@@ -492,7 +492,7 @@ func main() {
 
 6.3 功能丰富的接口
 
-> 
+>
 
 ```go
 package main
@@ -556,7 +556,7 @@ func main() {
 
 #### 7.1 全文读取
 
-> 
+>
 
 ```go
 package main
@@ -586,7 +586,7 @@ func main() {
 }
 ```
 
-#### 7.2 单UTF-8编码字符处理
+#### 7.2 单 UTF-8 编码字符处理
 
 ```go
 package main
@@ -618,7 +618,7 @@ func main() {
 }
 ```
 
-#### 7.3 使用Bufio的Scanner
+#### 7.3 使用 Bufio 的 Scanner
 
 ```go
 package main
@@ -717,7 +717,7 @@ func main() {
 }
 ```
 
-### 9. 解析JSON
+### 9. 解析 JSON
 
 #### 9.1 users.json
 
@@ -806,7 +806,7 @@ func main() {
 }
 ```
 
-### 10. 解析XML
+### 10. 解析 XML
 
 #### 10.1 users.xml
 
@@ -893,10 +893,10 @@ func main() {
 }
 ```
 
-### 11. init函数
+### 11. init 函数
 
 > 1. 可以用于变量初始化、数据库链接或服务注册等一次性的任务
-> 2. 引入包时，使用_操作，为了使用包的init函数，如数据库包
+> 2. 引入包时，使用\_操作，为了使用包的 init 函数，如数据库包
 
 #### 11.1 初始化变量
 
@@ -918,9 +918,9 @@ func main() {
 }
 ```
 
-#### 11.2 init执行顺序
+#### 11.2 init 执行顺序
 
-> 先执行var赋值，然后是init函数内的赋值操作
+> 先执行 var 赋值，然后是 init 函数内的赋值操作
 
 ```go
 package main
@@ -947,9 +947,9 @@ func main() {
 // It's all a lie.
 ```
 
-#### 11.3 多个init函数的执行顺序
+#### 11.3 多个 init 函数的执行顺序
 
-> init顺序是从上到下执行
+> init 顺序是从上到下执行
 
 ```go
 package main
@@ -974,9 +974,9 @@ func main() {
 }
 ```
 
-### 12. Sort包
+### 12. Sort 包
 
-#### 12.1 使用Sort包
+#### 12.1 使用 Sort 包
 
 ```go
 package main
@@ -999,9 +999,9 @@ func main() {
 // [1 2 3 3 4 6]
 ```
 
-#### 12.2 自定义Sort函数
+#### 12.2 自定义 Sort 函数
 
-> 自定义Sort函数需要实现Len、Swap和Less方法
+> 自定义 Sort 函数需要实现 Len、Swap 和 Less 方法
 
 ```go
 package main
@@ -1107,13 +1107,11 @@ func main() {
 
 ### 14. Go Module
 
-
-
-### 15. JSON使用
+### 15. JSON 使用
 
 #### 15.1 Marshal
 
-##### 15.1 .1简单示例(Marshal)
+##### 15.1 .1 简单示例(Marshal)
 
 ```go
 package main
@@ -1244,7 +1242,7 @@ func main() {
 
 ##### 15.2.1 非结构化数据
 
-> 使用map[string]interface{}
+> 使用 map[string]interface{}
 
 ```go
 package main
@@ -1269,7 +1267,7 @@ func main() {
 
 ## Part2 - 进阶
 
-### 1. 使用RESTful API请求
+### 1. 使用 RESTful API 请求
 
 ```go
 package main
@@ -1321,7 +1319,7 @@ func main() {
 }
 ```
 
-### 2. 创建RESTful API
+### 2. 创建 RESTful API
 
 #### 2.1 简单示例
 
@@ -1415,10 +1413,10 @@ func main() {
 #### 2.2 运行
 
 ```go
-$ Golang curl -XGET http://localhost:8000/         
+$ Golang curl -XGET http://localhost:8000/
 Welcome to the HomePage!%
 
-$ curl -XGET http://localhost:8000/articles 
+$ curl -XGET http://localhost:8000/articles
 [{"id":"1","title":"Hello","desc":"Article Description","content":"Article Content"},{"id":"2","title":"Hello 2","desc":"Article Description","content":"Article Content"}]
 
 $ curl -XGET http://localhost:8000/article/1
@@ -1427,11 +1425,11 @@ $ curl -XGET http://localhost:8000/article/1
 $ curl -XPOST http://localhost:8000/article -d '{"id":"3", "title": "test", "desc":"test Description","content":"test Content"}'
 {"id":"3","title":"test","desc":"test Description","content":"test Content"}
 
-$ curl -XGET http://localhost:8000/articles                                           
+$ curl -XGET http://localhost:8000/articles
 [{"id":"1","title":"Hello","desc":"Article Description","content":"Article Content"},{"id":"2","title":"Hello 2","desc":"Article Description","content":"Article Content"},{"id":"3","title":"test","desc":"test Description","content":"test Content"}]
 
 $ curl -XDELETE http://localhost:8000/article/3
-$ curl -XGET http://localhost:8000/articles    
+$ curl -XGET http://localhost:8000/articles
 [{"id":"1","title":"Hello","desc":"Article Description","content":"Article Content"},{"id":"2","title":"Hello 2","desc":"Article Description","content":"Article Content"}]
 ```
 
@@ -1540,7 +1538,7 @@ func main() {
 #### 3.2 运行
 
 ```shell
-$ ./main                        
+$ ./main
 NAME:
    Website Lookup CLI - Let's you query IPs, CNAMEs, MX records and Name Servers!
 
@@ -1560,13 +1558,13 @@ COMMANDS:
 GLOBAL OPTIONS:
    --help, -h     show help
    --version, -v  print the version
-   
+
 $ ./main ip --host www.baidu.com
 14.215.177.39
 14.215.177.38
 ```
 
-### 4. 编写一个Twitter Bot
+### 4. 编写一个 Twitter Bot
 
 ```go
 package main
@@ -1650,7 +1648,7 @@ func main() {
 }
 ```
 
-### 5. ORM教程
+### 5. ORM 教程
 
 #### 5.1 简单示例
 
@@ -1784,10 +1782,10 @@ func main() {
 $ curl -XGET http://localhost:8080/users
 All Users Endpoint Hit[{"ID":1,"CreatedAt":"2019-10-02T10:11:22.412262062+08:00","UpdatedAt":"2019-10-02T10:11:22.412262062+08:00","DeletedAt":null,"Name":"test","Email":"test@example.com"}]
 $ curl -XPOST http://localhost:8080/user/test/test@example.com
-New User Endpoint HitNew User Successfully Created%  
+New User Endpoint HitNew User Successfully Created%
 ```
 
-### 6. MYSQL教程
+### 6. MYSQL 教程
 
 ```go
 package main
@@ -2055,7 +2053,7 @@ func main() {
 
 ## Part3 - 高级篇
 
-### 1. Websockets使用
+### 1. Websockets 使用
 
 > 长连接，可以减少网络流量及并发
 
@@ -2117,9 +2115,9 @@ func main() {
 
 #### 1.2 前端代码(待补充)
 
-### 2. Protocol Buffer使用
+### 2. Protocol Buffer 使用
 
-#### 2.1 简单示例1
+#### 2.1 简单示例 1
 
 ##### 2.1.1 person.proto
 
@@ -2156,7 +2154,7 @@ func main() {
 	if err != nil {
 		log.Fatal("marshaling error: ", err)
 	}
-	
+
     // 输出原始的protobuf对象
 	fmt.Println(data)
 
@@ -2248,7 +2246,7 @@ func main() {
 ##### 2.2.3 运行
 
 ```go
-$ protoc --go_out=. *.proto                
+$ protoc --go_out=. *.proto
 $ go run .
 [10 6 69 108 108 105 111 116 16 24 26 6 8 196 19 16 248 10]
 24
@@ -2257,10 +2255,10 @@ Elliot
 2500
 ```
 
-### 3. Oauth2教程
+### 3. Oauth2 教程
 
 > 1. 客户端先向服务器发起资源访问授权请求，资源属主授权或拒绝该请求
-> 2. 通过授权后，服务器会返回客户端一个access token，然后客户端使用该token请求相关资源
+> 2. 通过授权后，服务器会返回客户端一个 access token，然后客户端使用该 token 请求相关资源
 
 #### 3.1 server.go
 
@@ -2499,7 +2497,7 @@ func main() {
 }
 ```
 
-### 4. AES对称加密
+### 4. AES 对称加密
 
 #### 4.1 encrypt.go
 
@@ -2597,7 +2595,7 @@ func main() {
 
 ```
 
-### 5. JWT教程
+### 5. JWT 教程
 
 > 1. 身份验证，最常用的做法
 > 2. 信息交换，安全传输信息
@@ -2722,7 +2720,7 @@ func main() {
 
 ```
 
-### 6. GraphQL入门教程
+### 6. GraphQL 入门教程
 
 > 通过定义查询结构，可以减少非必要的数据
 
@@ -2775,7 +2773,7 @@ func main() {
 // {"data":{"hello":"world"}}
 ```
 
-#### 简单示例2
+#### 简单示例 2
 
 ```go
 package main
@@ -2937,7 +2935,7 @@ func main() {
 	rJSON, _ := json.Marshal(r)
 	fmt.Printf("%s \n", rJSON)
 }
-//{"data":{"list":[{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial"},{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial - Part 2"}]}} 
+//{"data":{"list":[{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial"},{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial - Part 2"}]}}
 ```
 
 #### 简单示例(db)
@@ -3149,7 +3147,7 @@ func main() {
 
 #### 7.1 Goroutine
 
-> 比线程小，通常2kB的堆栈空间
+> 比线程小，通常 2kB 的堆栈空间
 
 ##### 7.1.1 顺序执行
 
@@ -3212,7 +3210,7 @@ func main() {
 
 ```
 
-##### 7.1.3 匿名Goroutine函数
+##### 7.1.3 匿名 Goroutine 函数
 
 ```go
 package main
@@ -3235,7 +3233,7 @@ func main() {
 
 #### 7.2 Mutex
 
-> 1. mutex是一种互斥的机制，可以防止并发进程导致数据不一致的情况
+> 1. mutex 是一种互斥的机制，可以防止并发进程导致数据不一致的情况
 > 2. 执行具体功能时会阻塞，直到成功获取锁之后
 
 ```go
@@ -3287,7 +3285,7 @@ func main() {
 
 #### 7.3 Channel
 
-> 
+>
 
 ##### 7.3.1 无缓冲通道
 
@@ -3367,7 +3365,7 @@ func main() {
 	fmt.Println(values)
 
 	time.Sleep(1000 * time.Millisecond)
-    
+
     values = <-bufferedChannel
 	fmt.Println(values)
 }
@@ -3383,7 +3381,7 @@ func main() {
 
 #### 7.4 WaitGroup
 
-> 通过阻塞WaitGroup任务成功执行后，再继续执行程序
+> 通过阻塞 WaitGroup 任务成功执行后，再继续执行程序
 
 ##### 7.4.1 简单示例
 
@@ -3526,7 +3524,488 @@ func main() {
 
 ```
 
-### 8. Redis使用
+### 8. Redis 使用
+
+#### 8.1 Set/Get 操作
+
+```golang
+package main
+
+import (
+	"fmt"
+
+	"github.com/go-redis/redis"
+)
+
+func main() {
+	fmt.Println("Go Redis Tutorial")
+
+	client := redis.NewClient(&redis.Options{
+		Addr:     "localhost:6379",
+		Password: "",
+		DB:       0,
+	})
+
+	pong, err := client.Ping().Result()
+	fmt.Println(pong, err)
+
+	// 1. set操作，设置一个数值，且不超时
+	err = client.Set("name", "yuchou", 0).Err()
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	// 2. get操作
+	val, err := client.Get("name").Result()
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(val)
+}
+
+// Go Redis Tutorial
+// PONG <nil>
+// yuchou
+```
+
+#### 8.2 存储复杂数据
+
+```golang
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"github.com/go-redis/redis"
+)
+
+type Author struct {
+	Name string `json:"name"`
+	Age  int    `json:"age"`
+}
+
+func main() {
+	fmt.Println("Go Redis Tutorial")
+
+	client := redis.NewClient(&redis.Options{
+		Addr:     "localhost:6379",
+		Password: "",
+		DB:       0,
+	})
+
+	json, err := json.Marshal(Author{Name: "yuchou", Age: 25})
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	err = client.Set("id1234", json, 0).Err()
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	val, err := client.Get("id1234").Result()
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Println(val)
+}
+
+// Go Redis Tutorial
+// {"name":"yuchou","age":25}
+```
 
 ## Part4 - 测试篇
 
+### 1. 测试入门
+
+#### 1.1 main.go
+
+```golang
+package main
+
+import "fmt"
+
+func Calculate(x int) (result int) {
+	result = x + 2
+	return result
+}
+
+func main() {
+	fmt.Println("Hello World")
+}
+```
+
+#### 1.2 main_test.go
+
+##### 1.2.1 简单示例
+
+```golang
+package main
+
+import "testing"
+
+func Test(t *testing.T) {
+	if Calculate(2) != 4 {
+		t.Error("Expected 2 + 2 to equal 4")
+	}
+
+}
+
+```
+
+##### 1.2.2 简单示例(数据驱动测试)
+
+```golang
+package main
+
+import "testing"
+
+func Test(t *testing.T) {
+	tests := []struct {
+		input    int
+		expected int
+	}{
+		{2, 4},
+		{-1, 1},
+		{0, 2},
+		{-5, -3},
+		{99999, 100001},
+	}
+	for _, test := range tests {
+		if output := Calculate(test.input); output != test.expected {
+			t.Error("Test Failed: {} inputted, {} expected, recieved: {}", test.input, test.expected, output)
+		}
+	}
+}
+```
+
+#### 1.3 运行
+
+```shell
+$ go test
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.002s
+
+$ go test -v
+=== RUN   Test
+--- PASS: Test (0.00s)
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.001s
+
+# 覆盖率结果
+$ go test -cover
+PASS
+coverage: 66.7% of statements
+ok      github.com/yuchou87/learning-golang/04-tests    0.002s
+
+# 覆盖率报告
+$ go test -coverprofile=coverage.out
+PASS
+coverage: 66.7% of statements
+ok      github.com/yuchou87/learning-golang/04-tests    0.002s
+
+# 覆盖率报告(html)
+$ go tool cover -html=coverage.out
+HTML output written to /tmp/cover483288136/coverage.html
+```
+
+### 2. 高级测试
+
+#### 2.1 数据驱动测试
+
+> 参考 strings 包的 strings_test.go 测试代码
+
+```golang
+type IndexTest struct {
+    s   string
+    sep string
+    out int
+}
+
+var lastIndexTests = []IndexTest{
+    {"", "", 0},
+    {"", "a", -1},
+    {"", "foo", -1},
+    {"fo", "foo", -1},
+    {"foo", "foo", 0},
+    {"foo", "f", 0},
+    {"oofofoofooo", "f", 7},
+    {"oofofoofooo", "foo", 7},
+    {"barfoobarfoo", "foo", 9},
+    {"foo", "", 3},
+    {"foo", "o", 2},
+    {"abcABCabc", "A", 3},
+    {"abcABCabc", "a", 6},
+}
+```
+
+#### 2.2 使用 testdata 目录
+
+> 标准库 src/archive/tar 内的 testdata 目录，如 reader_test.go
+
+```golang
+func TestReader(t *testing.T) {
+    vectors := []struct {
+        file    string    // Test input file
+        headers []*Header // Expected output headers
+        chksums []string  // MD5 checksum of files, leave as nil if not checked
+        err     error     // Expected error to occur
+    }{{
+        file: "testdata/gnu.tar",
+        headers: []*Header{{
+            Name:     "small.txt",
+            Mode:     0640,
+            Uid:      73025,
+            Gid:      5000,
+            Size:     5,
+            ModTime:  time.Unix(1244428340, 0),
+            Typeflag: '0',
+            Uname:    "dsymonds",
+            Gname:    "eng",
+            Format:   FormatGNU,
+        }, {
+            Name:     "small2.txt",
+            Mode:     0640,
+            Uid:      73025,
+            Gid:      5000,
+            Size:     11,
+            ModTime:  time.Unix(1244436044, 0),
+            Typeflag: '0',
+            Uname:    "dsymonds",
+            Gname:    "eng",
+            Format:   FormatGNU,
+        }},
+        chksums: []string{
+            "e38b27eaccb4391bdec553a7f3ae6b2f",
+            "c65bd2e50a56a2138bf1716f2fd56fe9",
+        },
+  },
+  // more test cases
+```
+
+#### 2.3 Mock HTTP 请求
+
+```golang
+package main_test
+
+import (
+    "fmt"
+    "io"
+    "io/ioutil"
+    "net/http"
+    "net/http/httptest"
+    "testing"
+)
+
+func TestHttp(t *testing.T) {
+  //
+    handler := func(w http.ResponseWriter, r *http.Request) {
+    // here we write our expected response, in this case, we return a
+    // JSON string which is typical when dealing with REST APIs
+        io.WriteString(w, "{ \"status\": \"expected service response\"}")
+    }
+
+    req := httptest.NewRequest("GET", "https://tutorialedge.net", nil)
+    w := httptest.NewRecorder()
+    handler(w, req)
+
+    resp := w.Result()
+    body, _ := ioutil.ReadAll(resp.Body)
+
+    fmt.Println(resp.StatusCode)
+    fmt.Println(resp.Header.Get("Content-Type"))
+    fmt.Println(string(body))
+}
+```
+
+#### 2.4 单独保存测试用例
+
+> 可以避免循环导入
+
+#### 2.5 区分单元测试和集成测试
+
+> 1. 大型项目过程中，如存在单元测试和集成测试，应做好区分
+> 2. 集成测试用例命名\*\_integration_test.go，且文件头部增加 // +build integration 标记
+
+##### 2.5.1 main_integration_test.go
+
+```golang
+// +build integration
+
+package main_test
+
+import (
+    "fmt"
+    "testing"
+)
+
+func TestMainIntegration(t *testing.T) {
+    fmt.Println("My Integration Test")
+}
+```
+
+##### 2.5.2 运行
+
+```golang
+$ go test -tags=integration
+```
+
+### 3. 基准测试
+
+#### 3.1 简单示例
+
+##### 3.1.1 main.go
+
+```golang
+package main
+
+import (
+	"fmt"
+)
+
+func Calculate(x int) (result int) {
+	result = x + 2
+	return result
+}
+
+func main() {
+	fmt.Println("Hello World")
+}
+
+```
+
+##### 3.1.2 main_test.go
+
+```golang
+package main
+
+import (
+	"testing"
+)
+
+func BenchmarkCalculate(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		Calculate(2)
+	}
+}
+
+```
+
+##### 3.1.3 运行
+
+```shell
+$ go test -bench=.
+goos: linux
+goarch: amd64
+pkg: github.com/yuchou87/learning-golang/04-tests
+BenchmarkCalculate-4    2000000000               0.79 ns/op
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    1.669s
+```
+
+#### 3.2 指定运行
+
+> -run 标志可以采用正则表达式，过滤测试用例
+
+##### 3.2.1 main_test.go
+
+```golang
+package main
+
+import (
+    "fmt"
+    "testing"
+)
+
+func TestCalculate(t *testing.T) {
+    fmt.Println("Test Calculate")
+    expected := 4
+    result := Calculate(2)
+    if expected != result {
+        t.Error("Failed")
+    }
+}
+
+func BenchmarkCalculate(b *testing.B) {
+    for i := 0; i < b.N; i++ {
+        Calculate(2)
+    }
+}
+
+func TestOther(t *testing.T) {
+    fmt.Println("Testing something else")
+    fmt.Println("This shouldn't run with -run=calc")
+}
+```
+
+##### 3.2.2 运行
+
+```shell
+# 匹配Calculate测试用例
+$ go test -run=Calculate -bench=.
+Test Calculate
+goos: linux
+goarch: amd64
+pkg: github.com/yuchou87/learning-golang/04-tests
+BenchmarkCalculate-4    2000000000               0.40 ns/op
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.837s
+
+
+# 匹配TestCalculate和BenchmarkCalculate两个测试用例，使用Calc标记
+$ go test -run=Calc -bench=.
+Test Calculate
+goos: linux
+goarch: amd64
+pkg: github.com/yuchou87/learning-golang/04-tests
+BenchmarkCalculate-4    2000000000               0.40 ns/op
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.837s
+
+# 匹配BenchmarkCalculate测试用例，使用Bench标记
+$ go test -run=Bench -bench=.
+goos: linux
+goarch: amd64
+pkg: github.com/yuchou87/learning-golang/04-tests
+BenchmarkCalculate-4    2000000000               0.40 ns/op
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    0.837s
+```
+
+#### 3.3 复杂度
+
+##### 3.3.1 main_test.go
+
+```golang
+package main
+
+import (
+	"testing"
+)
+
+func benchmarkCalculate(input int, b *testing.B) {
+	for n := 0; n < b.N; n++ {
+		Calculate(input)
+	}
+}
+
+func BenchmarkCalculate100(b *testing.B)         { benchmarkCalculate(100, b) }
+func BenchmarkCalculateNegative100(b *testing.B) { benchmarkCalculate(-100, b) }
+func BenchmarkCalculateNegative1(b *testing.B)   { benchmarkCalculate(-1, b) }
+
+```
+
+##### 3.3.2 运行
+
+```shell
+$ go test -run=Bench -bench=.
+goos: linux
+goarch: amd64
+pkg: github.com/yuchou87/learning-golang/04-tests
+BenchmarkCalculate100-4                 2000000000               0.79 ns/op
+BenchmarkCalculateNegative100-4         2000000000               0.79 ns/op
+BenchmarkCalculateNegative1-4           2000000000               0.80 ns/op
+PASS
+ok      github.com/yuchou87/learning-golang/04-tests    5.005s
+```
