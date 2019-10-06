@@ -21,12 +21,18 @@
 #### linux
 
 ```sh
+# ubuntu
 $ sudo apt install -y autoconf automake build-essential python-dev libtool libssl-dev pkg-config
+# centos
+$ yum install -y openssl-devel pkg-config python3-devel libtool autoconf automake
+$ yum groupinstall -y "Development Tools"
 $ git clone https://github.com/facebook/watchman.git
 $ cd watchman
 $ git checkout v4.9.0  # the latest stable release
 $ ./autogen.sh
 $ ./configure
+# centos8
+$ ./configure --without-python --without-pcre --enable-lenient
 $ make
 $ sudo make install
 
