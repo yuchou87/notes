@@ -61,5 +61,6 @@ $ ./scripts/update-dependencies
 ### 启动服务
 
 ```shell
+$ export NODE_OPTIONS=--max_old_space_size=8192
 $ RANCHER="https://10.0.0.2:8443" yarn start
 ```
