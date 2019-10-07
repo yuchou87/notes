@@ -617,6 +617,11 @@ $ kubectl api-resources
 ```shell
 $ docker logs xxxxx
 $ ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+# 建议安装ntp服务器
+$ yum -y install ntp
+# 启用ntp
+$ systemctl start ntpd && systemctl enable ntpd
+$ timedatectl
 ```
 
 ## 4. K8s helm 包管理
