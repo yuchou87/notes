@@ -608,6 +608,17 @@ $ kubectl api-versions
 $ kubectl api-resources
 ```
 
+### 3.3 常见问题
+
+#### 3.3.1 时区不一致导致的错误
+
+> Failed to connect to proxy” error=“x509: certificate has expired or is not yet valid
+
+```shell
+$ docker logs xxxxx
+$ ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+```
+
 ## 4. K8s helm 包管理
 
 ### 4.1 helm 安装
