@@ -636,9 +636,15 @@ $ sudo snap install helm --classic
 ### 4.2 helm 使用
 
 ```shell
+# 安装helm
+$ curl -L https://git.io/get_helm.sh | bash
+
 # 初始化
 $ helm init
 $ helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
+
+# 安装完后，使用如下检查tiller是否安装成功
+$ kubectl get pods --namespace kube-system
 
 # 搜索app
 $ helm search postgres
