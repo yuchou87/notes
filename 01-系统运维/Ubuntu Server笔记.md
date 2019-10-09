@@ -158,6 +158,8 @@ $ kubectl port-forward --address 0.0.0.0 svc/nginx-app 18001:80         # 端口
 
 ### 2.3 示例
 
+#### 2.3.1 简单命令示例
+
 ```shell
 $ kubectl run nginx --image nginx --replicas 3
 $ watch kubectl get all --all-namespaces
@@ -165,6 +167,56 @@ $ kubectl expose deployment nginx --port 80 --target-port 80 --type ClusterIP --
 $ watch kubectl get all
 $ kubectl delete deployment/nginx
 $ kubectl delete svc/nginx
+```
+
+#### 2.3.2 限制 POD 调度
+
+##### 2.3.2.1 node 调度关闭
+
+```shell
+# 关闭调度
+$ kubectl cordon yc
+# 启用调度
+$ kubectl uncordon yc
+```
+
+##### 2.3.2.2 node label 配置
+
+```shell
+#
+$ kubectl describe nodes web1
+$ kubectl label nodes web1 team=web
+$ kubectl describe web1
+```
+
+##### 2.3.2.3 pod 设置
+
+```yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: t2
+spec:
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          ports:
+            - containerPort: 80
+      nodeSelector:
+        team: web
 ```
 
 ### 2.4 常用命令
