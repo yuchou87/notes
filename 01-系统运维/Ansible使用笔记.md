@@ -301,6 +301,10 @@ webs
 
 ### 5.1 变量
 
+#### 5.1.1 魔法变量
+
+> https://docs.ansible.com/ansible/latest/user_guide/playbooks_variables.html
+
 ### 5.2 条件选择
 
 ### 5.3 循环
