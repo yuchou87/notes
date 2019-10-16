@@ -1,0 +1,203 @@
+# kong 使用笔记
+
+## 1. kong 介绍
+
+### 1.1 kong 简介
+
+> Kong 底层使用的 nginx，主要用于转发客户端和服务间请求/响应的 API 网关。支持插件扩展，主要由两个组件组成。
+>
+> 1. Kong Server，基于 nginx 服务器，用来接收 API 请求
+> 2. DB，用来存储操作数据，支持 postgresql 和 Cassandra
+
+### 1.2 kong 概念
+
+1. `8000` 用于监听 HTTP 流量端口
+2. `8443` 用于监听 HTTPS 流量端口
+3. `8001` HTTP Admin 管理端口
+4. `8444` HTTPS Admin 管理端口
+
+## 2. kong 安装
+
+### 2.1 命令方式
+
+#### 2.1.1 创建专有网络
+
+```shell
+$ docker network create kong-net
+```
+
+#### 2.1.2 创建数据库容器
+
+```shell
+# Cassandra数据库
+$ docker run -d --name kong-database \
+               --network=kong-net \
+               -p 9042:9042 \
+               cassandra:3
+
+# PostgreSQL数据库
+$ docker run -d --name kong-database \
+               --network=kong-net \
+               -p 5432:5432 \
+               -e "POSTGRES_USER=kong" \
+               -e "POSTGRES_DB=kong" \
+               postgres:9.6
+```
+
+#### 2.1.3 初始化数据库
+
+```shell
+# KONG_DATABASE需要根据具体情况，设置postgres或cassandra为环境变量
+ $ docker run --rm \
+     --network=kong-net \
+     -e "KONG_DATABASE=postgres" \
+     -e "KONG_PG_HOST=kong-database" \
+     -e "KONG_CASSANDRA_CONTACT_POINTS=kong-database" \
+     kong:latest kong migrations bootstrap
+```
+
+#### 2.1.4 启动 Kong 容器
+
+```shell
+ $ docker run -d --name kong \
+     --network=kong-net \
+     -e "KONG_DATABASE=postgres" \
+     -e "KONG_PG_HOST=kong-database" \
+     -e "KONG_CASSANDRA_CONTACT_POINTS=kong-database" \
+     -e "KONG_PROXY_ACCESS_LOG=/dev/stdout" \
+     -e "KONG_ADMIN_ACCESS_LOG=/dev/stdout" \
+     -e "KONG_PROXY_ERROR_LOG=/dev/stderr" \
+     -e "KONG_ADMIN_ERROR_LOG=/dev/stderr" \
+     -e "KONG_ADMIN_LISTEN=0.0.0.0:8001, 0.0.0.0:8444 ssl" \
+     -p 8000:8000 \
+     -p 8443:8443 \
+     -p 8001:8001 \
+     -p 8444:8444 \
+     kong:latest
+```
+
+#### 2.1.5 测试 Kong
+
+```shell
+$ curl -i http://localhost:8001/
+```
+
+### 2.2 Docker-compose 方式
+
+#### 2.2.1 创建 kong-net 网络
+
+```shell
+docker network create kong-net
+```
+
+#### 2.2.2 定义 docker-compose 文件
+
+```yaml
+version: "3"
+services:
+  kong:
+    image: kong
+    environment:
+      - "KONG_DATABASE=postgres"
+      - "KONG_PG_HOST=kong-database"
+      - "KONG_CASSANDRA_CONTACT_POINTS=kong-database"
+      - "KONG_PROXY_ACCESS_LOG=/dev/stdout"
+      - "KONG_ADMIN_ACCESS_LOG=/dev/stdout"
+      - "KONG_PROXY_ERROR_LOG=/dev/stderr"
+      - "KONG_ADMIN_ERROR_LOG=/dev/stderr"
+      - "KONG_ADMIN_LISTEN=0.0.0.0:8001, 0.0.0.0:8444 ssl"
+    ports:
+      - 8000:8000
+      - 8443:8443
+      - 8001:8001
+      - 8444:8444
+    networks:
+      - kong-net
+    depends_on:
+      - kong-database
+
+  konga:
+    image: pantsel/konga
+    environment:
+      - "TOKEN_SECRET=yuchou"
+      - "NODE_ENV=production"
+    ports:
+      - 8080:1337
+    networks:
+      - kong-net
+
+    depends_on:
+      - kong-database
+
+  kong-database:
+    image: postgres:9.6
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=kong
+      - POSTGRES_DB=kong
+    networks:
+      - kong-net
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /data/data/postgresql:/var/lib/postgresql/data
+
+networks:
+  kong-net:
+    external: true
+```
+
+#### 2.2.3 初始化和启动
+
+```shell
+$ docker-compose up
+$ docker run --rm \
+     --network=kong-net \
+     -e "KONG_DATABASE=postgres" \
+     -e "KONG_PG_HOST=kong-database" \
+     -e "KONG_CASSANDRA_CONTACT_POINTS=kong-database" \
+     kong:latest kong migrations bootstrap
+$ curl -i http://localhost:8001/
+```
+
+## 3. 基础使用
+
+### 3.1 基础命令
+
+```shell
+$ kong migrations bootstrap /usr/local/kong/kong.conf
+$ kong start -c /usr/local/kong/kong.conf
+$ kong stop
+$ kong reload
+```
+
+### 3.2 配置一个服务
+
+#### 3.2.1 添加一个服务
+
+```shell
+$ curl -i -X POST \
+  --url http://localhost:8001/services/ \
+  --data 'name=example-service' \
+  --data 'url=http://mockbin.org'
+```
+
+#### 3.2.2 为服务添加路由
+
+```shell
+$ curl -i -X POST \
+  --url http://localhost:8001/services/example-service/routes \
+  --data 'hosts[]=example.com'
+```
+
+#### 3.2.3 测试服务
+
+```shell
+$ curl -i -X GET \
+  --url http://localhost:8000/ \
+  --header 'Host: example.com'
+```
+
+## 参考资料
+
+> https://www.jianshu.com/p/a68e45bcadb6
