@@ -4,6 +4,8 @@
 
 ```shell
 yum install -y vim net-tools wget lrzsz git bash-completion zsh
+yum install -y openssl-devel pkg-config python3-devel libtool autoconf automake
+yum groupinstall -y "Development Tools"
 
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 
@@ -68,4 +70,46 @@ curl https://sh.rustup.rs -sSf | sh
 
 echo 'export PATH=$PATH:$HOME/.cargo/bin' >>$HOME/.bashrc
 echo 'source $HOME/.cargo/env' >>$HOME/.bashrc
+```
+
+## 7. SSH 证书配置
+
+### 7.1 服务端
+
+```shell
+vim /etc/ssh/sshd_config
+PasswordAuthentication no
+
+systemctl restart  sshd.service
+```
+
+### 7.2 客户端
+
+```shell
+ssh-keygen -t RSA
+# 默认为保存在服务端的~/.ssh/authorized_keys
+# cat ~/.ssh/id_rsa.pub | ssh remote_username@server_ip_address "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+ssh-copy-id root@10.0.0.5
+
+ssh 10.0.0.5
+```
+
+### 7.3 问题调试
+
+```shell
+# 客户端
+ssh -vvv root@10.0.0.5
+
+# 服务端
+tail -200 /var/log/secure
+```
+
+## 8. skaffold
+
+### 8.1 安装
+
+```shell
+curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffold-linux-amd64
+chmod +x skaffold
+sudo mv skaffold /usr/local/bin
 ```
