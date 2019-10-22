@@ -251,7 +251,7 @@ curl -i -XDELETE \
 #### 4.2.1 创建一个 upstream
 
 ```shell
-$ curl -X POST http://kong:8001/upstreams \
+$ curl -X POST http://localhost:8001/upstreams \
     --data "name=address.v1.service"
 ```
 
@@ -259,9 +259,9 @@ $ curl -X POST http://kong:8001/upstreams \
 
 ```shell
 #
-$ curl -X POST http://kong:8001/upstreams/address.v1.service/targets \
+$ curl -X POST http://localhost:8001/upstreams/address.v1.service/targets \
     --data "target=10.0.0.5:80"
-$ curl -X POST http://kong:8001/upstreams/address.v1.service/targets \
+$ curl -X POST http://localhost:8001/upstreams/address.v1.service/targets \
     --data "target=10.0.0.6:80" \
 
 ```
@@ -269,7 +269,7 @@ $ curl -X POST http://kong:8001/upstreams/address.v1.service/targets \
 #### 4.2.3 创建一个上游作为目标的 Service
 
 ```shell
-$ curl -X POST http://kong:8001/services/  \
+$ curl -X POST http://localhost:8001/services/  \
     --data "name=example-service"  \
     --data "host=address.v1.service" \
     --data "path=/"
@@ -278,7 +278,7 @@ $ curl -X POST http://kong:8001/services/  \
 #### 4.2.4 为 Service 添加 Route
 
 ```shell
-$ curl -X POST http://kong:8001/services/example-service/routes/ \
+$ curl -X POST http://localhost:8001/services/example-service/routes/ \
     --data "hosts[]=example.com"
 ```
 
