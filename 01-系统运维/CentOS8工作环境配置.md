@@ -47,6 +47,12 @@ yum install python3 python3-devel python3-pip
 ```shell
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.35.0/install.sh | bash
 nvm install --lts
+nvm install v8.16
+nvm ls
+nvm default
+nvm use 8.16
+nvm alias default node
+nvm alias default 8.16
 ```
 
 ## 5. Golang 开发环境
