@@ -279,7 +279,11 @@ $ curl -X POST http://localhost:8001/services/  \
 
 ```shell
 $ curl -X POST http://localhost:8001/services/example-service/routes/ \
+    --data "name=example-route"
     --data "hosts[]=example.com"
+    --data "hosts[]=admin-example.com"
+
+$ curl -X DELETE http://localhost:8001/services/example-service/routes/example-route
 ```
 
 ## 参考资料
