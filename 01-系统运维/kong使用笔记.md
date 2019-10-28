@@ -215,6 +215,7 @@ curl -i -X POST \
 --data 'name=example-route'
 --data 'hosts[]=example.com' \
 --data 'paths[]=/' \
+--data 'preserve_host=true'
 ```
 
 #### 4.1.2 检查服务、路由及测试
