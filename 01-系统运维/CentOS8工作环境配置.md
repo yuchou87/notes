@@ -119,3 +119,30 @@ curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/latest/skaffo
 chmod +x skaffold
 sudo mv skaffold /usr/local/bin
 ```
+
+## 9. nfs 服务器安装
+
+### 9.1 安装服务
+
+```shell
+yum install -y nfs-utils
+systemctl start nfs-server rpcbind
+systemctl enable nfs-server rpcbind
+```
+
+### 9.2 共享目录
+
+```shell
+mkdir /data/
+chmod 777 -R /data
+
+cat << EOF >> /etc/exports
+/data    10.0.0.5(rw,sync,no_root_squash,no_all_squash)
+EOF
+
+# exportfs -v: Displays a list of shares files and export options on a server.
+# exportfs -a: Exports all directories listed in /etc/exports.
+# exportfs -u: UnExport one or more directories.
+# exportfs -r: ReExport all directories after modifying /etc/exports.
+exportfs -r
+```
