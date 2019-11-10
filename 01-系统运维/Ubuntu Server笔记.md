@@ -755,3 +755,24 @@ $ vi ~/.zshrc
 export GOPATH="/home/yuchou/go"
 export PATH=$PATH:$GOPATH/bin
 ```
+
+## 7. nfs 服务器
+
+### 7.1 安装
+
+```shell
+$ sudo apt install nfs-kernel-server
+$ sudo mkdir -p /mnt/public
+$ sudo chown -R nobody:nogroup /mnt/public/
+$ sudo chmod -R 777 /mnt/public/
+```
+
+### 7.2 文件共享
+
+```shell
+cat << EOF >> /etc/exports
+/mnt/public    *(rw,sync,no_root_squash,no_all_squash,no_subtree_check)
+EOF
+
+sudo systemctl restart nfs-kernel-server
+```
