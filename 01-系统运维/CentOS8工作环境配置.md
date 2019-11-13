@@ -177,3 +177,51 @@ gcloud init --console-only
 ```shell
 gcloud config list
 ```
+
+## 11. 开发环境
+
+### 11.1 RabbitMQ
+
+#### 11.1.1 安装
+
+```shell
+docker pull rabbitmq:management
+docker run -d -p 5672:5672 -p 15672:15672 --name rabbitmq rabbitmq:management
+```
+
+#### 11.1.2 使用
+
+```shell
+# guest/guest
+http://10.0.0.4:15672/#/
+```
+
+### 11.2 Redis
+
+#### 11.2.1 安装
+
+```shell
+docker pull redis
+docker run --name redis -d -p 6379:6379 redis
+```
+
+#### 11.2.2 使用
+
+```shell
+docker run -it --rm redis redis-cli -h 127.0.0.1
+```
+
+### 11.3 Postgres
+
+#### 11.3.1 安装
+
+```shell
+docker pull postgres
+docker run --name postgres -e POSTGRES_PASSWORD=test123456 -d postgres
+```
+
+#### 11.3.2 使用
+
+```shell
+docker run -it --rm --network host postgres psql -h 127.0.0.1 -U postgres
+```
