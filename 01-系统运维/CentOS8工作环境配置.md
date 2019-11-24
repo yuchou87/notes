@@ -217,7 +217,7 @@ docker run -it --rm redis redis-cli -h 127.0.0.1
 
 ```shell
 docker pull postgres
-docker run --name postgres -e POSTGRES_PASSWORD=test123456 -d postgres
+docker run --name postgres -e POSTGRES_PASSWORD=test123456 -p 5432:5432 -d postgres
 ```
 
 #### 11.3.2 使用
