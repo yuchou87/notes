@@ -5,7 +5,7 @@
 ### 1.1.1 网络配置
 
 ```shell
-$ sudo vim /etc/netplan/50-cloud-init.yaml
+$ sudo tee -a /etc/netplan/50-cloud-init.yaml << EOF
 network:
     ethernets:
         enp4s0:
@@ -15,6 +15,7 @@ network:
             nameservers:
                     addresses: [10.0.0.1]
     version: 2
+EOF
 $ sudo netplan apply
 $ sudo netplan --debug apply
 ```
@@ -42,11 +43,12 @@ $ sudo mv /var/lib/docker /data/docker
 $ sudo ln -s /data/docker /var/lib/docker
 
 # 修改镜像仓库等参数
-$ vi /etc/docker/daemon.json
+$ sudo tee -a /etc/docker/daemon.json <<EOF
 {
 "registry-mirrors": ["https://registry.docker-cn.com"],
 "insecure-registries":["registry.registry:5000"]
 }
+EOF
 $ sudo systemctl start docker.service
 ```
 
@@ -128,9 +130,10 @@ $ source <(microk8s.kubectl completion bash)
 
 ```shell
 $ microk8s.status       # 查看k8s状态插件
-$ microk8s.enable dns dashboard     # 启动插件
+$ microk8s.enable dns dashboard rbac storage metrics-server ingress fluentd     # 启动插件
 $ microk8s.stop         # 停止
 $ microk8s.start        # 启动
+$ microk8s.reset        # 重置
 
 $ kubectl cluster-info              # 查看集群信息
 $ kubectl get nodes -o wide         # 查看nodes信息
@@ -218,7 +221,35 @@ spec:
       nodeSelector:
         team: web
 ```
+### 2.3.3 Dashboard配置
+```shell
+$ kubectl apply -f << EOF
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: admin-user
+    namespace: kube-system
+EOF
 
+$ kubectl apply -f << EOF
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: admin-user
+  namespace: kube-system
+EOF
+
+$ kubectl proxy --address="0.0.0.0" --accept-hosts="^*$"
+$ kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | grep admin-user | awk '{print $1}')
+# http://10.0.0.5:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#/login
+```
 ### 2.4 常用命令
 
 #### 2.4.1 基础命令
@@ -719,7 +750,7 @@ $ sudo apt install libmysqlclient-dev
 ### 5.2 zsh 安装
 
 ```shell
-$ sudo apt install zsh
+$ sudo apt install -y zsh
 $ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 $ chsh -s $(which zsh)
 ```
@@ -728,9 +759,16 @@ $ chsh -s $(which zsh)
 
 ```shell
 $ sudo snap install go --classic
-$ sudo snap install node --classic --channel=8
+$ sudo snap install node --classic --channel=10
+$ sudo snap install kubectl --classic
+$ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.35.0/install.sh | bash
+$ nvm install v10.16
+$ yarn global add @vue/cli
+$ tee -a .zshrc <<EOF
+export PATH=/home/yuchou/.yarn/bin:$PATH
+EOF
 
-$ sudo apt install python3-pip python3-venv
+$ sudo apt install python3 python3-dev python3-pip python3-venv
 $ sudo ln -s /usr/bin/python3 /usr/bin/python
 $ sudo ln -s /usr/bin/pip3 /usr/bin/pip
 $ mkdir -p $HOME/.pip
