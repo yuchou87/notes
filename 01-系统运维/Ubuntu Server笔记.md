@@ -222,7 +222,7 @@ spec:
         team: web
 ```
 ### 2.3.3 Dashboard配置
-```shell
+```shell 
 $ kubectl apply -f << EOF
 apiVersion: v1
 kind: ServiceAccount
