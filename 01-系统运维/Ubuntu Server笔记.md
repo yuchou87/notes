@@ -214,15 +214,17 @@ spec:
           image: nginx
           resources:
             limits:
-              memory: "128Mi"
-              cpu: "500m"
+              memory: '128Mi'
+              cpu: '500m'
           ports:
             - containerPort: 80
       nodeSelector:
         team: web
 ```
-### 2.3.3 Dashboard配置
-```shell 
+
+### 2.3.3 Dashboard 配置
+
+```shell
 $ kubectl apply -f << EOF
 apiVersion: v1
 kind: ServiceAccount
@@ -236,6 +238,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   name: admin-user
+  namespace: kube-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
@@ -250,6 +253,7 @@ $ kubectl proxy --address="0.0.0.0" --accept-hosts="^*$"
 $ kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | grep admin-user | awk '{print $1}')
 # http://10.0.0.5:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#/login
 ```
+
 ### 2.4 常用命令
 
 #### 2.4.1 基础命令
@@ -813,4 +817,65 @@ cat << EOF >> /etc/exports
 EOF
 
 sudo systemctl restart nfs-kernel-server
+```
+
+## 8. minikube
+
+### 8.1 安装
+
+#### 8.1.1 VirtualBox
+
+```shell
+wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | sudo apt-key add -
+wget -q https://www.virtualbox.org/download/oracle_vbox.asc -O- | sudo apt-key add -
+
+sudo add-apt-repository "deb [arch=amd64] http://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib"
+sudo apt update
+sudo apt install virtualbox-6.1
+
+wget https://download.virtualbox.org/virtualbox/6.1.0/Oracle_VM_VirtualBox_Extension_Pack-6.1.0.vbox-extpack
+sudo VBoxManage extpack install Oracle_VM_VirtualBox_Extension_Pack-6.1.0.vbox-extpack
+```
+
+#### 8.1.2 minikube
+
+```shell
+curl -Lo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 \
+  && chmod +x minikube
+sudo install minikube /usr/local/bin
+```
+
+### 8.2 配置
+
+```shell
+minikube config set memory 8192           # 配置minikube内存大小
+minikube config set disk-size 40g         # 配置minikube硬盘大小
+minikube config view                      # 显示config配置
+minikube config set WantReportErrorPrompt false       # 关闭错误报告提示
+
+minikube start --registry-mirror=https://registry.docker-cn.com   # 启动集群，默认使用virtualbox
+Starting local Kubernetes v1.10.0 cluster...
+Starting VM...
+Getting VM IP address...
+Moving files into cluster...
+Setting up certs...
+Connecting to cluster...
+Setting up kubeconfig...
+Starting cluster components...
+Kubectl is now configured to use the cluster.
+Loading cached images from config file.
+
+minikube status       # 查看集群状态
+minikube: Running
+cluster: Running
+kubectl: Correctly Configured: pointing to minikube-vm at 192.168.99.100
+
+minikube stop         # 停止集群
+
+minikube delete       # 删除集群
+
+minikube ip           # 获取IP地址
+192.168.99.100
+
+minikube dashboard    # 打开webUI控制台
 ```
