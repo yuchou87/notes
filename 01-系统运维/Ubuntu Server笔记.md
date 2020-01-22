@@ -5,7 +5,7 @@
 ### 1.1.1 网络配置
 
 ```shell
-$ sudo tee -a /etc/netplan/50-cloud-init.yaml << EOF
+sudo tee -a /etc/netplan/50-cloud-init.yaml << EOF
 network:
     ethernets:
         enp4s0:
@@ -16,8 +16,8 @@ network:
                     addresses: [10.0.0.1]
     version: 2
 EOF
-$ sudo netplan apply
-$ sudo netplan --debug apply
+sudo netplan apply
+sudo netplan --debug apply
 ```
 
 ## 1.2 docker 配置
@@ -25,31 +25,31 @@ $ sudo netplan --debug apply
 ### 1.2.1 btrfs 驱动
 
 ```shell
-$ apt install btrfs-progs	# btrfs驱动
-$ modprobe btrfs
-$ sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
+apt install btrfs-progs	# btrfs驱动
+modprobe btrfs
+sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
 ```
 
 ### 1.2.2 docker 安装和配置
 
 ```shell
-$ sudo apt-get remove docker docker-engine docker.io containerd runc    # 卸载已安装的docker版本
-$ curl https://releases.rancher.com/install-docker/18.09.sh | sh
-$ sudo docker info | grep btrfs
+sudo apt-get remove docker docker-engine docker.io containerd runc    # 卸载已安装的docker版本
+curl https://releases.rancher.com/install-docker/18.09.sh | sh
+sudo docker info | grep btrfs
 
 # 修改默认目录
-$ sudo systemctl stop docker.service
-$ sudo mv /var/lib/docker /data/docker
-$ sudo ln -s /data/docker /var/lib/docker
+sudo systemctl stop docker.service
+sudo mv /var/lib/docker /data/docker
+sudo ln -s /data/docker /var/lib/docker
 
 # 修改镜像仓库等参数
-$ sudo tee -a /etc/docker/daemon.json <<EOF
+sudo tee -a /etc/docker/daemon.json <<EOF
 {
 "registry-mirrors": ["https://registry.docker-cn.com"],
 "insecure-registries":["registry.registry:5000"]
 }
 EOF
-$ sudo systemctl start docker.service
+sudo systemctl start docker.service
 ```
 
 ### 1.2.3 docker 远程访问
@@ -57,7 +57,7 @@ $ sudo systemctl start docker.service
 #### 1.2.3.1 修改 docker 启动
 
 ```shell
-$ sudo vi /lib/systemd/system/docker.service
+sudo vi /lib/systemd/system/docker.service
 [Service]
 Type=notify
 # the default is not to use systemd for cgroups because the delegate issues still
@@ -68,8 +68,8 @@ ExecReload=/bin/kill -s HUP $MAINPID
 TimeoutSec=0
 RestartSec=2
 Restart=always
-$ sudo systemctl daemon-reload
-$ sudo systemctl restart docker
+sudo systemctl daemon-reload
+sudo systemctl restart docker
 ```
 
 #### 1.2.3.2 python 使用 api 示例
@@ -97,20 +97,20 @@ if __name__ == '__main__':
 ### 1.2.4 私有仓库
 
 ```shell
-$ docker run -d -p 32000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
+docker run -d -p 32000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
 ```
 
 ### 1.2.5 配置代理
 
 ```shell
-$ sudo mkdir -p /etc/systemd/system/docker.service.d
-$ cat << "EOF" | sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf
+sudo mkdir -p /etc/systemd/system/docker.service.d
+cat << "EOF" | sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf
 [Service]
 Environment="HTTP_PROXY=http://10.0.0.147:1080/" "HTTPS_PROXY=http://10.0.0.147:1080/" "NO_PROXY=localhost,127.0.0.1,registry.docker-cn.com"
 EOF
-$ sudo systemctl daemon-reload
-$ sudo systemctl restart docker
-$ systemctl show --property=Environment docker
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+systemctl show --property=Environment docker
 ```
 
 ## 2. microk8s 使用
@@ -118,45 +118,45 @@ $ systemctl show --property=Environment docker
 ### 2.1 安装
 
 ```shell
-$ snap info microk8s	# 查看microk8s安装信息
-$ sudo snap install microk8s --classic
-$ sudo snap alias microk8s.kubectl kubectl
-$ sudo snap unalias kubectl
-$ microk8s.kubectl config view --raw > $HOME/.kube/config    # 生成kubeconfig配置信息
-$ source <(microk8s.kubectl completion bash)
+snap info microk8s	# 查看microk8s安装信息
+sudo snap install microk8s --classic
+sudo snap alias microk8s.kubectl kubectl
+sudo snap unalias kubectl
+microk8s.kubectl config view --raw > $HOME/.kube/config    # 生成kubeconfig配置信息
+source <(microk8s.kubectl completion bash)
 ```
 
 ### 2.2 配置使用
 
 ```shell
-$ microk8s.status       # 查看k8s状态插件
-$ microk8s.enable dns dashboard rbac storage metrics-server ingress fluentd     # 启动插件
-$ microk8s.stop         # 停止
-$ microk8s.start        # 启动
-$ microk8s.reset        # 重置
+microk8s.status       # 查看k8s状态插件
+microk8s.enable dns dashboard rbac storage metrics-server ingress fluentd     # 启动插件
+microk8s.stop         # 停止
+microk8s.start        # 启动
+microk8s.reset        # 重置
 
-$ kubectl cluster-info              # 查看集群信息
-$ kubectl get nodes -o wide         # 查看nodes信息
-$ kubectl get services              # 查看services信息，缩写svc
-$ kubectl get deployments           # 查看deployments信息，缩写deploy
-$ kubectl get pods                  # 查看pods信息，缩写po
-$ kubectl get all --all-namespaces  # 查看所有namespaces
-$ kubectl delete deploy nginx-app   # 删除某个deploy
-$ kubectl delete svc nginx-app      # 删除某个svc
-$ kubectl delete pods --all         # 删除所有pod
+kubectl cluster-info              # 查看集群信息
+kubectl get nodes -o wide         # 查看nodes信息
+kubectl get services              # 查看services信息，缩写svc
+kubectl get deployments           # 查看deployments信息，缩写deploy
+kubectl get pods                  # 查看pods信息，缩写po
+kubectl get all --all-namespaces  # 查看所有namespaces
+kubectl delete deploy nginx-app   # 删除某个deploy
+kubectl delete svc nginx-app      # 删除某个svc
+kubectl delete pods --all         # 删除所有pod
 
-$ kubectl run --image=nginx:alpine nginx-app --port=80  # 创建一个pod
-$ kubectl describe pods nginx-app-7756966bc9-k6mcw      # 查看pod日志
-$ kubectl expose deployment nginx-app --port=80 --target-port=80 --type=NodePort    # 创建一个service
-$ kubectl describe service nginx-app                    # 查看service日志
-$ kubectl scale --replicas=3 deployment/nginx-app       # deployment扩容
-$ kubectl delete deployment/nginx-app                   # 删除deployment
-$ kubectl delete svc/nginx-app                          # 删除service
+kubectl run --image=nginx:alpine nginx-app --port=80  # 创建一个pod
+kubectl describe pods nginx-app-7756966bc9-k6mcw      # 查看pod日志
+kubectl expose deployment nginx-app --port=80 --target-port=80 --type=NodePort    # 创建一个service
+kubectl describe service nginx-app                    # 查看service日志
+kubectl scale --replicas=3 deployment/nginx-app       # deployment扩容
+kubectl delete deployment/nginx-app                   # 删除deployment
+kubectl delete svc/nginx-app                          # 删除service
 
-$ kubectl port-forward nginx-app-7756966bc9-k6mcw 8081:80               # 端口转发到pod
-$ kubectl port-forward deployment/nginx-app 8081:80                     # 端口转发到deployment
-$ kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service，默认为127.0.0.1和:1
-$ kubectl port-forward --address 0.0.0.0 svc/nginx-app 18001:80         # 端口转发到指定地址
+kubectl port-forward nginx-app-7756966bc9-k6mcw 8081:80               # 端口转发到pod
+kubectl port-forward deployment/nginx-app 8081:80                     # 端口转发到deployment
+kubectl port-forward svc/nginx-app 8081:80                            # 端口转发到service，默认为127.0.0.1和:1
+kubectl port-forward --address 0.0.0.0 svc/nginx-app 18001:80         # 端口转发到指定地址
 ```
 
 ### 2.3 示例
@@ -164,12 +164,12 @@ $ kubectl port-forward --address 0.0.0.0 svc/nginx-app 18001:80         # 端口
 #### 2.3.1 简单命令示例
 
 ```shell
-$ kubectl run nginx --image nginx --replicas 3
-$ watch kubectl get all --all-namespaces
-$ kubectl expose deployment nginx --port 80 --target-port 80 --type ClusterIP --selector=run=nginx --name nginx
-$ watch kubectl get all
-$ kubectl delete deployment/nginx
-$ kubectl delete svc/nginx
+kubectl run nginx --image nginx --replicas 3
+watch kubectl get all --all-namespaces
+kubectl expose deployment nginx --port 80 --target-port 80 --type ClusterIP --selector=run=nginx --name nginx
+watch kubectl get all
+kubectl delete deployment/nginx
+kubectl delete svc/nginx
 ```
 
 #### 2.3.2 限制 POD 调度
@@ -178,18 +178,18 @@ $ kubectl delete svc/nginx
 
 ```shell
 # 关闭调度
-$ kubectl cordon yc
+kubectl cordon yc
 # 启用调度
-$ kubectl uncordon yc
+kubectl uncordon yc
 ```
 
 ##### 2.3.2.2 node label 配置
 
 ```shell
 #
-$ kubectl describe nodes web1
-$ kubectl label nodes web1 team=web
-$ kubectl describe web1
+kubectl describe nodes web1
+kubectl label nodes web1 team=web
+kubectl describe web1
 ```
 
 ##### 2.3.2.3 pod 设置
@@ -225,7 +225,7 @@ spec:
 ### 2.3.3 Dashboard 配置
 
 ```shell
-$ kubectl apply -f << EOF
+kubectl apply -f << EOF
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -233,7 +233,7 @@ metadata:
     namespace: kube-system
 EOF
 
-$ kubectl apply -f << EOF
+kubectl apply -f << EOF
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -249,8 +249,8 @@ subjects:
   namespace: kube-system
 EOF
 
-$ kubectl proxy --address="0.0.0.0" --accept-hosts="^*$"
-$ kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | grep admin-user | awk '{print $1}')
+kubectl proxy --address="0.0.0.0" --accept-hosts="^*$"
+kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | grep admin-user | awk '{print $1}')
 # http://10.0.0.5:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#/login
 ```
 
@@ -260,49 +260,49 @@ $ kubectl -n kube-system describe secret $(kubectl -n kube-system get secret | g
 
 ```shell
 # kubectl get - list resources
-$ kubectl get pods | svc | deploy
+kubectl get pods | svc | deploy
 
 # kubectl describe - show detailed information about a resource
-$ kubectl describe nginx-app-7756966bc9-x6d4r
+kubectl describe nginx-app-7756966bc9-x6d4r
 
 # kubectl logs - print the logs from a container in a pod
-$ kubectrl logs nginx-app-7756966bc9-x6d4r
+kubectrl logs nginx-app-7756966bc9-x6d4r
 
 # kubectl exec - execute a command on a container in a pod
-$ kubectl exec -it nginx-app-7756966bc9-x6d4r sh
+kubectl exec -it nginx-app-7756966bc9-x6d4r sh
 
 # 查看kubeconfig配置
-$ kubectl config view
+kubectl config view
 
 # 查看工作空间
-$ kubectl config get-contexts
+kubectl config get-contexts
 CURRENT   NAME               CLUSTER            AUTHINFO     NAMESPACE
 *         yuchou             yuchou             user-bx5k5
           yuchou-localhost   yuchou-localhost   user-bx5k5
 
 # 查看当前的工作空间
-$ kubectl config current-context
+kubectl config current-context
 yuchou
 
 # 切换工作空间
-$ kubectl config use-context yuchou-localhost
+kubectl config use-context yuchou-localhost
 Switched to context "yuchou-localhost".
 
 # 查看核心组件状态 - get componentstatuses
-$ kubectl get cs
+kubectl get cs
 NAME                 STATUS    MESSAGE             ERROR
 controller-manager   Healthy   ok
 scheduler            Healthy   ok
 etcd-0               Healthy   {"health":"true"}
 
 # 查看集群信息
-$ kubectl cluster-info
+kubectl cluster-info
 
 # 查看集群节点信息
-$ kubectl get nodes -o wide
+kubectl get nodes -o wide
 
 # 查看集群namespaces
-$ kubectl get namespaces
+kubectl get namespaces
 NAME              STATUS   AGE
 cattle-system     Active   39h
 default           Active   39h
@@ -313,26 +313,26 @@ kube-system       Active   39h
 webtest           Active   18h
 
 # 查看集群所有namespaces
-$ kubectl get all --all-namespaces
+kubectl get all --all-namespaces
 
 # 查看集群所有namespaces的events
-$ kubectl get events --all-namespaces
+kubectl get events --all-namespaces
 
 # 切换命名空间，默认是Default
-$ kubectl config set-context --current --namespace=webtest
+kubectl config set-context --current --namespace=webtest
 Context "yuchou" modified.
 
 # 在webtest，创建一个deployment
-$ kubectl create deploy nginx --image=nginx:alpine
+kubectl create deploy nginx --image=nginx:alpine
 deployment.apps/nginx created
 
 # 查看deployment信息
-$ kubectl get pods
+kubectl get pods
 NAME                    READY   STATUS    RESTARTS   AGE
 nginx-77595c695-69bml   1/1     Running   0          81s
 
 # 查看deployments信息
-$ kubectl get pod --all-namespaces
+kubectl get pod --all-namespaces
 NAMESPACE       NAME                                      READY   STATUS      RESTARTS   AGE
 cattle-system   cattle-cluster-agent-795b77b7f8-kp8xg     1/1     Running     0          40h
 cattle-system   cattle-node-agent-hmb5m                   1/1     Running     0          40h
@@ -355,17 +355,17 @@ webtest         nginx-77595c695-69bml                     1/1     Running     0 
 
 ```shell
 # 列出namespace所有的serviceAccount资源
-$ kubectl get serviceAccounts
+kubectl get serviceAccounts
 
 # 创建build-rebot
-$ kubectl apply -f - <<EOF
+kubectl apply -f - <<EOF
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: build-robot
 EOF
 
-$ kubectl get serviceaccounts/build-robot -o yaml
+kubectl get serviceaccounts/build-robot -o yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -382,9 +382,9 @@ secrets:
 - name: build-robot-token-zl6gd
 
 # 删除账号
-$ kubectl delete serviceaccount/build-robot
+kubectl delete serviceaccount/build-robot
 
-$ kubectl apply -f - <<EOF
+kubectl apply -f - <<EOF
 apiVersion: v1
 kind: Secret
 metadata:
@@ -395,20 +395,20 @@ type: kubernetes.io/service-account-token
 EOF
 
 # 查看所有secrets
-$ kubectl describe secrets
+kubectl describe secrets
 
 # 查看指定secrets
-$ kubectl describe secrets/build-robot-token-h98pr
+kubectl describe secrets/build-robot-token-h98pr
 ```
 
 #### 2.4.3 API 管理
 
 ```shell
 # API Versions
-$ kubectl api-versions
+kubectl api-versions
 
 # API resources
-$ kubectl api-resources
+kubectl api-resources
 ```
 
 ### 2.5 常见问题
@@ -416,19 +416,19 @@ $ kubectl api-resources
 #### 2.5.1 代理问题
 
 ```shell
-$ echo "HTTPS_PROXY=http://10.0.0.147:1080" >> /var/snap/microk8s/current/args/containerd-env
-$ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kubelet
-$ echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kube-apiserver
-$ systemctl restart snap.microk8s.daemon-kubelet.service
-$ systemctl restart snap.microk8s.daemon-apiserver.service
+echo "HTTPS_PROXY=http://10.0.0.147:1080" >> /var/snap/microk8s/current/args/containerd-env
+echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kubelet
+echo "--allow-privileged=true" >> /var/snap/microk8s/current/args/kube-apiserver
+systemctl restart snap.microk8s.daemon-kubelet.service
+systemctl restart snap.microk8s.daemon-apiserver.service
 ```
 
 #### 2.5.2 防火墙规则
 
 ```shell
-$ microk8s.inspect          # 防火墙规则检查
-$ sudo iptables -P FORWARD ACCEPT
-$ sudo apt-get install iptables-persistent
+microk8s.inspect          # 防火墙规则检查
+sudo iptables -P FORWARD ACCEPT
+sudo apt-get install iptables-persistent
 ```
 
 ### 2.6 部署工具
@@ -439,18 +439,18 @@ $ sudo apt-get install iptables-persistent
 
 ```shell
 # Helm Client
-$ sudo snap install helm --classic
+sudo snap install helm --classic
 
 # Tiller
-$ helm init
-$ kubectl get pods --namespace kube-system
+helm init
+kubectl get pods --namespace kube-system
 
 # draft
-$ draft init        # 初始化环境
-$ cd .draft/packs/github.com/Azure/draft/examples/example-python
-$ draft create      # 创建draft配置
-$ draft up          # 创建容器和部署
-$ draft config set registry localhost:32000     # microk8s /var/snap/microk8s/current/args/containerd.toml
+draft init        # 初始化环境
+cd .draft/packs/github.com/Azure/draft/examples/example-python
+draft create      # 创建draft配置
+draft up          # 创建容器和部署
+draft config set registry localhost:32000     # microk8s /var/snap/microk8s/current/args/containerd.toml
 ```
 
 #### 2.6.2 skaffold
@@ -458,18 +458,18 @@ $ draft config set registry localhost:32000     # microk8s /var/snap/microk8s/cu
 >
 
 ```shell
-$ curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/v0.34.1/skaffold-linux-amd64 && chmod +x skaffold && sudo mv skaffold /usr/local/bin
+curl -Lo skaffold https://storage.googleapis.com/skaffold/releases/v0.34.1/skaffold-linux-amd64 && chmod +x skaffold && sudo mv skaffold /usr/local/bin
 
-$ git clone https://github.com/GoogleContainerTools/skaffold
-$ cd $HOME/skaffold/examples/getting-started
-$ skaffold dev --default-repo localhost:32000
-$ SKAFFOLD_DEFAULT_REPO=<myrepo> skaffold dev           # 环境变量指定本地仓库
-$ skaffold config set --global default-repo <myrepo>    # 全局指定本地仓库
-$ skaffold config set default-repo <myrepo>             # 当前指定本地仓库
+git clone https://github.com/GoogleContainerTools/skaffold
+cd $HOME/skaffold/examples/getting-started
+skaffold dev --default-repo localhost:32000
+SKAFFOLD_DEFAULT_REPO=<myrepo> skaffold dev           # 环境变量指定本地仓库
+skaffold config set --global default-repo <myrepo>    # 全局指定本地仓库
+skaffold config set default-repo <myrepo>             # 当前指定本地仓库
 
-$ skaffold init
-$ skaffold dev      # 可监控代码更新，并自动部署
-$ skaffold run      # 部署一次，且后台运行
+skaffold init
+skaffold dev      # 可监控代码更新，并自动部署
+skaffold run      # 部署一次，且后台运行
 ```
 
 ## 3. Rancher2.0 安装
@@ -479,7 +479,7 @@ $ skaffold run      # 部署一次，且后台运行
 #### 3.1.1 server
 
 ```shell
-$ docker run -d --restart=unless-stopped \
+docker run -d --restart=unless-stopped \
 -p 8000:80 -p 8443:443 \
 -v /data/rancher:/var/lib/rancher/ \
 -v /var/log/auditlog:/var/log/auditlog \
@@ -490,7 +490,7 @@ rancher/rancher:stable
 #### 3.1.2 agent
 
 ```shell
-$ sudo docker run -d --privileged --restart=unless-stopped \
+sudo docker run -d --privileged --restart=unless-stopped \
 --net=host -v /etc/kubernetes:/etc/kubernetes \
 -v /var/run:/var/run rancher/rancher-agent:v2.2.7 \
 --server https://10.0.0.2:8443 \
@@ -503,22 +503,22 @@ $ sudo docker run -d --privileged --restart=unless-stopped \
 
 ```shell
 # Bearer Token
-$ rancher login https://10.0.0.2:8443/ -t token-qv9l9:2lpthbz5knnvv55xjbj67b6v9qt6d66g82dn897lgtfglzgfxz5qrr
+rancher login https://10.0.0.2:8443/ -t token-qv9l9:2lpthbz5knnvv55xjbj67b6v9qt6d66g82dn897lgtfglzgfxz5qrr
 
 # install kubectl
-$ curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
-$ mv kubectl /usr/local/bin/
-$ chmod 755 /usr/local/bin/kubectl
-$ echo 'source <(kubectl completion bash)' >>~/.bashrc
-$ echo 'source <(kubectl completion zsh)' >>~/.zshrc
+curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+mv kubectl /usr/local/bin/
+chmod 755 /usr/local/bin/kubectl
+echo 'source <(kubectl completion bash)' >>~/.bashrc
+echo 'source <(kubectl completion zsh)' >>~/.zshrc
 
-$ rancher kubectl get nodes
-$ rancher kubectl get po
-$ rancher kubectl get deploy
-$ rancher kubectl get svc
-$ rancher kubectl get ingress
+rancher kubectl get nodes
+rancher kubectl get po
+rancher kubectl get deploy
+rancher kubectl get svc
+rancher kubectl get ingress
 
-$ rancher kubectl create -f - <<EOF
+rancher kubectl create -f - <<EOF
 apiVersion: v1
 kind: Pod
 metadata:
@@ -534,26 +534,26 @@ EOF
 
 ```shell
 # 登录rancher下载集群kubeconfig文件
-$ mkdir -p ~/.kube
-$ vim ~/.kube/config
+mkdir -p ~/.kube
+vim ~/.kube/config
 ...
-$ kubectl get pods
+kubectl get pods
 ```
 
 #### 3.1.5 rancher demo 示例
 
 ```shell
 # https://github.com/yuchou87/rancher-demo
-$ kubectl apply -f yaml/app1.yaml
-$ kubectl apply -f yaml/app2.yaml
-$ kubectl apply -f yaml/nginx.yaml
-$ kubectl apply -f yaml/ingress.yaml
-$ kubectl apply -f yaml/t2.yaml
+kubectl apply -f yaml/app1.yaml
+kubectl apply -f yaml/app2.yaml
+kubectl apply -f yaml/nginx.yaml
+kubectl apply -f yaml/ingress.yaml
+kubectl apply -f yaml/t2.yaml
 
 # 使用目录下的所有清单文件来创建资源
-$ kubectl apply -f ./yaml
+kubectl apply -f ./yaml
 
-$ kubectl apply -f - <<EOF
+kubectl apply -f - <<EOF
 apiVersion: v1
 kind: Service
 metadata:
@@ -569,10 +569,10 @@ spec:
 EOF
 
 # 获取project ID
-$ rancher projects | grep Default | awk -F ' ' '{ print $1 }'
+rancher projects | grep Default | awk -F ' ' '{ print $1 }'
 
 # 设置namespace到指定project
-$ kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
+kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
 ```
 
 ### 3.2 API 管理
@@ -585,7 +585,7 @@ $ kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
 
 ```shell
 # 证书保存在/etc/kubernetes/ssl/目录
-$ ls
+ls
 certs                                    kube-node.pem
 kube-apiserver-key.pem                   kube-proxy-key.pem
 kube-apiserver-proxy-client-key.pem      kube-proxy.pem
@@ -603,7 +603,7 @@ kube-node-key.pem
 
 
 # 请求api接口
-$ sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiserver-key.pem -XGET 'https://localhost:6443/api?timeout=32s' |python3 -m json.tool
+sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiserver-key.pem -XGET 'https://localhost:6443/api?timeout=32s' |python3 -m json.tool
 {
     "kind": "APIVersions",
     "versions": [
@@ -618,7 +618,7 @@ $ sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiser
 }
 
 # 请求api/v1接口
-$ sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiserver-key.pem -XGET 'https://localhost:6443/api/v1?timeout=32s' |python3 -m json.tool
+sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiserver-key.pem -XGET 'https://localhost:6443/api/v1?timeout=32s' |python3 -m json.tool
 {
     "kind": "APIResourceList",
     "groupVersion": "v1",
@@ -652,11 +652,11 @@ $ sudo curl -s  --cacert kube-ca.pem --cert kube-apiserver.pem --key kube-apiser
 ##### 3.2.1.2 HTTP Token 访问
 
 ```go
-$ APISERVER=$(kubectl config view | grep server | cut -f 2- -d ":" | tr -d " ")
+APISERVER=$(kubectl config view | grep server | cut -f 2- -d ":" | tr -d " ")
 
 $TOKEN=$(kubectl describe secret $(kubectl get secrets | grep default | cut -f1 -d ' ') | grep -E '^token' | cut -f2 -d':' | tr -d '\t')
 
-$ curl -k https://10.0.0.5:6443/api --header "Authorization: Bearer $TOKEN"
+curl -k https://10.0.0.5:6443/api --header "Authorization: Bearer $TOKEN"
 {
   "kind": "APIVersions",
   "versions": [
@@ -691,8 +691,8 @@ $ curl -k https://10.0.0.5:6443/api --header "Authorization: Bearer $TOKEN"
 ##### 3.2.2.3 查看接口
 
 ```shell
-$ kubectl api-versions
-$ kubectl api-resources
+kubectl api-versions
+kubectl api-resources
 ```
 
 ### 3.3 常见问题
@@ -702,13 +702,13 @@ $ kubectl api-resources
 > Failed to connect to proxy” error=“x509: certificate has expired or is not yet valid
 
 ```shell
-$ docker logs xxxxx
-$ ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+docker logs xxxxx
+ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
 # 建议安装ntp服务器
-$ yum -y install ntp
+yum -y install ntp
 # 启用ntp
-$ systemctl start ntpd && systemctl enable ntpd
-$ timedatectl
+systemctl start ntpd && systemctl enable ntpd
+timedatectl
 ```
 
 ## 4. K8s helm 包管理
@@ -717,30 +717,30 @@ $ timedatectl
 
 ```shell
 #
-$ sudo snap install helm --classic
+sudo snap install helm --classic
 ```
 
 ### 4.2 helm 使用
 
 ```shell
 # 安装helm
-$ curl -L https://git.io/get_helm.sh | bash
+curl -L https://git.io/get_helm.sh | bash
 
 # 初始化
-$ helm init
-$ helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
+helm init
+helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
 
 # 安装完后，使用如下检查tiller是否安装成功
-$ kubectl get pods --namespace kube-system
+kubectl get pods --namespace kube-system
 
 # 搜索app
-$ helm search postgres
+helm search postgres
 # 查看app
-$ helm inspect stable/postgresql
+helm inspect stable/postgresql
 
 # 默认的 Chart 仓库
-$ helm repo remove stable
-$ helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
+helm repo remove stable
+helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
 ```
 
 ## 5. 开发环境配置
@@ -748,35 +748,35 @@ $ helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
 ### 5.1 基础环境
 
 ```shell
-$ sudo apt install libmysqlclient-dev
+sudo apt install libmysqlclient-dev
 ```
 
 ### 5.2 zsh 安装
 
 ```shell
-$ sudo apt install -y zsh
-$ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
-$ chsh -s $(which zsh)
+sudo apt install -y zsh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+chsh -s $(which zsh)
 ```
 
 ### 5.3 开发语言
 
 ```shell
-$ sudo snap install go --classic
-$ sudo snap install node --classic --channel=10
-$ sudo snap install kubectl --classic
-$ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.35.0/install.sh | bash
-$ nvm install v10.16
-$ yarn global add @vue/cli
-$ tee -a .zshrc <<EOF
+sudo snap install go --classic
+sudo snap install node --classic --channel=10
+sudo snap install kubectl --classic
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.35.0/install.sh | bash
+nvm install v10.16
+yarn global add @vue/cli
+tee -a .zshrc <<EOF
 export PATH=/home/yuchou/.yarn/bin:$PATH
 EOF
 
-$ sudo apt install python3 python3-dev python3-pip python3-venv
-$ sudo ln -s /usr/bin/python3 /usr/bin/python
-$ sudo ln -s /usr/bin/pip3 /usr/bin/pip
-$ mkdir -p $HOME/.pip
-$ cat << "EOF" | tee .pip/pip.conf
+sudo apt install python3 python3-dev python3-pip python3-venv
+sudo ln -s /usr/bin/python3 /usr/bin/python
+sudo ln -s /usr/bin/pip3 /usr/bin/pip
+mkdir -p $HOME/.pip
+cat << "EOF" | tee .pip/pip.conf
 [global]
 index-url = https://mirrors.ustc.edu.cn/pypi/web/simple
 format = columns
@@ -789,11 +789,11 @@ EOF
 ### 6.1 安装
 
 ```shell
-$ sudo snap install protobuf --classic      # 安装protobuf
-$ go get -u -v google.golang.org/grpc
-$ go get -u -v github.com/golang/protobuf/protoc-gen-go
+sudo snap install protobuf --classic      # 安装protobuf
+go get -u -v google.golang.org/grpc
+go get -u -v github.com/golang/protobuf/protoc-gen-go
 
-$ vi ~/.zshrc
+vi ~/.zshrc
 export GOPATH="/home/yuchou/go"
 export PATH=$PATH:$GOPATH/bin
 ```
@@ -803,10 +803,10 @@ export PATH=$PATH:$GOPATH/bin
 ### 7.1 安装
 
 ```shell
-$ sudo apt install nfs-kernel-server
-$ sudo mkdir -p /mnt/public
-$ sudo chown -R nobody:nogroup /mnt/public/
-$ sudo chmod -R 777 /mnt/public/
+sudo apt install nfs-kernel-server
+sudo mkdir -p /mnt/public
+sudo chown -R nobody:nogroup /mnt/public/
+sudo chmod -R 777 /mnt/public/
 ```
 
 ### 7.2 文件共享
