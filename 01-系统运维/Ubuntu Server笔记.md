@@ -879,3 +879,19 @@ minikube ip           # 获取IP地址
 
 minikube dashboard    # 打开webUI控制台
 ```
+
+## 9. GraphQL
+
+### 9.1 安装
+
+```shell
+# https://github.com/hasura/graphql-engine/tree/master/install-manifests
+wget https://raw.githubusercontent.com/hasura/graphql-engine/master/install-manifests/docker-compose-pgadmin/docker-compose.yaml
+docker-compose up -d
+docker ps
+# http://localhost:8080/console
+```
+
+### 9.2 使用
+
+> <https://docs.hasura.io/1.0/graphql/manual/index.html>
