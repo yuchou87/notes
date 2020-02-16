@@ -718,30 +718,110 @@ timedatectl
 ```shell
 #
 sudo snap install helm --classic
++------------------+---------------------------+--------------------------------+-------------------------+
+| Operating System | Cache Path                | Configuration Path             | Data Path               |
++------------------+---------------------------+--------------------------------+-------------------------+
+| Linux            | $HOME/.cache/helm         | $HOME/.config/helm             | $HOME/.local/share/helm |
+| macOS            | $HOME/Library/Caches/helm | $HOME/Library/Preferences/helm | $HOME/Library/helm      |
+| Windows          | %TEMP%\helm               | %APPDATA%\helm                 | %APPDATA%\helm          |
++------------------+---------------------------+--------------------------------+-------------------------+
 ```
 
 ### 4.2 helm 使用
 
 ```shell
-# 安装helm
-curl -L https://git.io/get_helm.sh | bash
+# 添加默认仓库
+helm repo add stable https://kubernetes-charts.storage.googleapis.com/
+helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
 
-# 初始化
-helm init
-helm init -i registry.aliyuncs.com/google_containers/tiller:v2.14.3
+# 移除默认的 Chart 仓库
+helm repo remove stable
 
-# 安装完后，使用如下检查tiller是否安装成功
-kubectl get pods --namespace kube-system
+# 查看仓库
+helm repo list
+
+# 仓库更新
+helm repo update
+
+# 搜索默认仓库
+helm search repo stable
+
+# 搜索官方hub
+helm search hub
 
 # 搜索app
-helm search postgres
-# 查看app
-helm inspect stable/postgresql
+helm search repo postgres
 
-# 默认的 Chart 仓库
-helm repo remove stable
-helm repo add stable https://kubernetes.oss-cn-hangzhou.aliyuncs.com/charts
+# 查看app
+helm show chart stable/postgresql
+
+# 查看app所有信息
+helm show all stable/postgresql
+
+# 安装app
+helm install stable/postgresql --generate-name
+
+# 查看app安装列表
+helm ls
+
+# 卸载app
+helm uninstall postgresql-1581732412
+
+# 创建chart
+helm create mychart
+
+# 打包chart
+helm package mychart
+
+# chart检查
+helm lint mychart
+
+# 本地chart安装
+helm install ./mychart --generate-name
+helm install mychart-0.1.0.tgz --generate-name
+
+# 调试安装
+helm install mychart-0.1.0.tgz --generate-name --dry-run --debug
+
+# 查看app的yaml
+helm get manifest mychart-0-1581772160
 ```
+
+### 4.3 helm chart
+
+> [chart](https://helm.sh/docs/topics/charts/)
+
+### 4.4 helm chart hook
+
+### 4.5 helm chart server
+
+#### 4.5.1 local server
+
+> [chartmuseum](https://chartmuseum.com/docs/#using-with-local-filesystem-storage)
+
+```shell
+chartmuseum --debug --port=8080 \
+  --storage="local" \
+  --storage-local-rootdir="./chartstorage"
+```
+
+#### 4.5.2 push chart
+
+```shell
+# 安装插件
+helm plugin install https://github.com/chartmuseum/helm-push
+helm repo add chartmuseum http://localhost:8080
+
+# 推送chart
+helm push mychart/ chartmuseum
+helm push mychart/ --version="$(git log -1 --pretty=format:%h)" chartmuseum
+helm push mychart-0.3.2.tgz chartmuseum
+helm push mychart-0.3.2.tgz http://localhost:8080
+```
+
+### 4.6 helm 开发
+
+> [go sdk](https://helm.sh/docs/topics/advanced/#go-sdk) > [helm v3](https://pkg.go.dev/helm.sh/helm/v3) > [template 操作](https://golang.org/pkg/text/template/)
 
 ## 5. 开发环境配置
 

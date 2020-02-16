@@ -2117,7 +2117,7 @@ func main() {
 
 ### 2. Protocol Buffer 使用
 
-#### 2.1 简单示例 
+#### 2.1 简单示例
 
 ##### 2.1.1 person.proto
 
@@ -2724,7 +2724,7 @@ func main() {
 
 > 通过定义查询结构，可以减少非必要的数据
 
-#### 简单示例1
+#### 简单示例 1
 
 ```go
 package main
@@ -2938,7 +2938,7 @@ func main() {
 //{"data":{"list":[{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial"},{"author":{"Name":"Elliot Forbes","Tutorials":[1,2]},"title":"Go GraphQL Tutorial - Part 2"}]}}
 ```
 
-#### 简单示例3(db)
+#### 简单示例 3(db)
 
 ```go
 package main
