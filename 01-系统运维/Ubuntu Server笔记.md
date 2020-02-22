@@ -800,6 +800,10 @@ helm get manifest mychart-0-1581772160
 > [chartmuseum](https://chartmuseum.com/docs/#using-with-local-filesystem-storage)
 
 ```shell
+curl -LO https://s3.amazonaws.com/chartmuseum/release/latest/bin/linux/amd64/chartmuseum
+chmod +x ./chartmuseum
+mv ./chartmuseum /usr/local/bin
+
 chartmuseum --debug --port=8080 \
   --storage="local" \
   --storage-local-rootdir="./chartstorage"
@@ -814,14 +818,29 @@ helm repo add chartmuseum http://localhost:8080
 
 # 推送chart
 helm push mychart/ chartmuseum
+# push简短的hash
 helm push mychart/ --version="$(git log -1 --pretty=format:%h)" chartmuseum
+# push完整的hash
+helm push mychart/ --version="$(git log -1 --pretty=format:%H)" chartmuseum
 helm push mychart-0.3.2.tgz chartmuseum
 helm push mychart-0.3.2.tgz http://localhost:8080
+
+# 更新repo
+helm repo update
+# 搜索所有chart
+helm search repo chartmuseum/ -l
+helm install chartmuseum/mychart
+helm install chartmuseum/mychart --version 1.2.22 --generate-name --dry-run --debug
+helm install http://localhost:8080/charts/mychart-39457bf.tgz --generate-name --dry-run --debug
 ```
 
 ### 4.6 helm 开发
 
-> [go sdk](https://helm.sh/docs/topics/advanced/#go-sdk) > [helm v3](https://pkg.go.dev/helm.sh/helm/v3) > [template 操作](https://golang.org/pkg/text/template/)
+> [go sdk](https://helm.sh/docs/topics/advanced/#go-sdk)
+>
+> [helm v3](https://pkg.go.dev/helm.sh/helm/v3)
+>
+> [template 操作](https://golang.org/pkg/text/template/)
 
 ## 5. 开发环境配置
 
