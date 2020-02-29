@@ -832,27 +832,30 @@ chartmuseum --debug --port=8080 \
 ```shell
 # 安装插件
 helm plugin install https://github.com/chartmuseum/helm-push
-helm repo add chartmuseum http://localhost:8080
+helm repo add yuchou http://localhost:8080
 
 # 推送chart
-helm push mychart/ chartmuseum
+helm push mychart/ yuchou
 # push简短的hash
-helm push mychart/ --version="$(git log -1 --pretty=format:%h)" chartmuseum
+helm push mychart/ --version="$(git log -1 --pretty=format:%h)" yuchou
 # push完整的hash
-helm push mychart/ --version="$(git log -1 --pretty=format:%H)" chartmuseum
-helm push mychart-0.3.2.tgz chartmuseum
+helm push mychart/ --version="$(git log -1 --pretty=format:%H)" yuchou
+helm push mychart-0.3.2.tgz yuchou
 helm push mychart-0.3.2.tgz http://localhost:8080
 # 更新依赖并提交
-helm push mynginx chartmuseum -d
+helm push mynginx yuchou -d
 
 # 更新repo
 helm repo update
 # 搜索所有chart
-helm search repo chartmuseum/ -l
-helm search repo chartmuseum --devel -l
-helm install chartmuseum/mychart
-helm install chartmuseum/mychart --version 1.2.22 --generate-name --dry-run --debug
+helm search repo yuchou/ -l
+helm search repo yuchou --devel -l
+helm install yuchou/mychart
+helm install yuchou/mychart --version 1.2.22 --generate-name --dry-run --debug
 helm install http://localhost:8080/charts/mychart-39457bf.tgz --generate-name --dry-run --debug
+
+helm install demo yuchou/mychart --debug --set myapp1.enabled=false
+helm upgrade demo yuchou/mychart --set myapp1.enabled=false
 ```
 
 ### 4.6 helm 开发
