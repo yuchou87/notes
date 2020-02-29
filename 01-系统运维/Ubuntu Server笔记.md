@@ -25,9 +25,9 @@ sudo netplan --debug apply
 ### 1.2.1 btrfs 驱动
 
 ```shell
-apt install btrfs-progs	# btrfs驱动
+apt install btrfs-progs # btrfs驱动
 modprobe btrfs
-sudo cat /proc/filesystems | grep btrfs	# 检查驱动是否被内核支持
+sudo cat /proc/filesystems | grep btrfs # 检查驱动是否被内核支持
 ```
 
 ### 1.2.2 docker 安装和配置
@@ -97,7 +97,17 @@ if __name__ == '__main__':
 ### 1.2.4 私有仓库
 
 ```shell
-docker run -d -p 32000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
+docker run -d -p 5000:5000 -v /data/registry:/var/lib/registry --name registry --restart='always' registry
+
+docker volume create portainer_data
+
+# portainer本地docker管理
+docker run -d -p 8081:8000 -p 9091:9000 --name=portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer
+
+# harbor
+wget https://github.com/goharbor/harbor/releases/download/v1.10.1/harbor-offline-installer-v1.10.1.tgz
+tar zxvf harbor-offline-installer-v1.10.1.tgz
+sudo ./install.sh
 ```
 
 ### 1.2.5 配置代理
@@ -725,6 +735,8 @@ sudo snap install helm --classic
 | macOS            | $HOME/Library/Caches/helm | $HOME/Library/Preferences/helm | $HOME/Library/helm      |
 | Windows          | %TEMP%\helm               | %APPDATA%\helm                 | %APPDATA%\helm          |
 +------------------+---------------------------+--------------------------------+-------------------------+
+
+echo 'source <(helm completion zsh)' >> ~/.zshrc
 ```
 
 ### 4.2 helm 使用
@@ -780,6 +792,12 @@ helm lint mychart
 helm install ./mychart --generate-name
 helm install mychart-0.1.0.tgz --generate-name
 
+# 指定chart名称
+helm install mychart ./mychart
+
+# 指定chart的namespace
+helm install mychart ./mychart -n test
+
 # 调试安装
 helm install mychart-0.1.0.tgz --generate-name --dry-run --debug
 
@@ -824,11 +842,14 @@ helm push mychart/ --version="$(git log -1 --pretty=format:%h)" chartmuseum
 helm push mychart/ --version="$(git log -1 --pretty=format:%H)" chartmuseum
 helm push mychart-0.3.2.tgz chartmuseum
 helm push mychart-0.3.2.tgz http://localhost:8080
+# 更新依赖并提交
+helm push mynginx chartmuseum -d
 
 # 更新repo
 helm repo update
 # 搜索所有chart
 helm search repo chartmuseum/ -l
+helm search repo chartmuseum --devel -l
 helm install chartmuseum/mychart
 helm install chartmuseum/mychart --version 1.2.22 --generate-name --dry-run --debug
 helm install http://localhost:8080/charts/mychart-39457bf.tgz --generate-name --dry-run --debug
@@ -841,6 +862,12 @@ helm install http://localhost:8080/charts/mychart-39457bf.tgz --generate-name --
 > [helm v3](https://pkg.go.dev/helm.sh/helm/v3)
 >
 > [template 操作](https://golang.org/pkg/text/template/)
+
+### 4.7 helm 资料
+
+> [rancher chart](https://github.com/rancher/charts)
+>
+> [helm chart](https://github.com/helm/charts)
 
 ## 5. 开发环境配置
 
