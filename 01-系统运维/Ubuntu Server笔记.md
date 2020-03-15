@@ -1024,3 +1024,135 @@ docker ps
 ### 9.2 使用
 
 > <https://docs.hasura.io/1.0/graphql/manual/index.html>
+
+## 10. 云服务
+
+### 10.1 Heroku
+
+#### 10.1.1 基本使用
+
+> [Heroku](https://devcenter.heroku.com/)
+
+```shell
+sudo snap install heroku --classic
+
+git clone https://github.com/heroku/go-getting-started.git
+cd go-getting-started
+
+# 创建app
+heroku create
+# 推送代码到heroku
+git push heroku master
+# 访问app 主网站
+heroku open
+# 访问app 指定路径
+heroku open mark
+# 查看日志
+heroku logs --tail
+
+# 本地调试
+go build -o bin/go-getting-started -v .
+heroku local web
+```
+
+#### 10.1.2 高级使用
+
+##### 10.1.2.1 Procfile
+
+> [Procfile](https://devcenter.heroku.com/articles/procfile)
+
+#### 10.1.2.2 扩容
+
+> [dynos](https://devcenter.heroku.com/articles/dynos)
+
+```shell
+heroku ps
+heroku ps:scale web=0
+heroku ps:scale web=1
+```
+
+## 11. Kubernetes 开发
+
+> [Kubernetes Dev Setup](https://hackmd.io/uPkoKaQjS56ZVb8U1AtuzQ)
+
+### 11.1 本地调试
+
+```shell
+git clone --depth=1 https://github.com/kubernetes/kubernetes.git
+
+cd kubernetes
+hack/install-etcd.sh
+hack/local-up-cluster.sh
+# 不编译直接运行
+hack/local-up-cluster.sh -O
+
+export KUBECONFIG=/var/run/kubernetes/admin.kubeconfig
+
+cluster/kubectl.sh get pods
+cluster/kubectl.sh get services
+cluster/kubectl.sh get replicationcontrollers
+cluster/kubectl.sh run my-nginx --image=nginx --replicas=2 --port=80
+
+# 日志
+/tmp/kube-apiserver.log
+/tmp/kube-controller-manager.log
+
+/tmp/kube-proxy.log
+/tmp/kube-scheduler.log
+/tmp/kubelet.log
+```
+
+### 11.2 使用 kind 搭建本地测试集群
+
+> [kind](https://github.com/kubernetes-sigs/kind)
+
+#### 11.2.1 安装
+
+```shell
+curl -Lo ./kind "https://github.com/kubernetes-sigs/kind/releases/download/v0.7.0/kind-$(uname)-amd64"
+chmod +x ./kind
+mv ./kind /usr/bin/kind
+
+tee -a .zshrc <<EOF
+source <(kind completion zsh)
+EOF
+```
+
+#### 11.2.2 基本使用
+
+```shell
+# 默认镜像
+kind create cluster
+kind delete cluster
+
+# 自定义镜像
+go get -v k8s.io/kubernetes
+kind build node-image
+kind create cluster --image kindest/node:latest
+```
+
+## 12. 其他
+
+### 12.1 添加启动服务
+
+> [Systemd 入门教程：实战篇](https://www.ruanyifeng.com/blog/2016/03/systemd-tutorial-part-two.html)
+>
+> [Systemd 入门教程：命令篇](http://www.ruanyifeng.com/blog/2016/03/systemd-tutorial-commands.html)
+
+```shell
+tee -a /etc/systemd/system/sslvpn.service <<EOF
+[Unit]
+Description=SSLVPN Client Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/sslvpn.sh
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl enable /etc/systemd/system/sslvpn.service
+```
