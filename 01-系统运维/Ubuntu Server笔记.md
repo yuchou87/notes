@@ -585,6 +585,80 @@ rancher projects | grep Default | awk -F ' ' '{ print $1 }'
 kubectl annotate namespace t2 field.cattle.io/projectId=c-sqc8w:project-2bmmx
 ```
 
+#### 3.1.6 使用 kong 管理 ingress
+
+> [kubernetes-ingress-controller](https://github.com/Kong/kubernetes-ingress-controller)
+
+```shell
+# 修改为 type: nodePort 或者把kong的hostPort设置一下
+kubectl apply -f https://bit.ly/k4k8s
+```
+
+#### 3.1.7 istio 管理
+
+##### 3.1.7.1 安装 demo
+
+```shell
+# 1. 安装istio
+curl -L https://istio.io/downloadIstio | sh -
+istioctl manifest apply --set profile=demo
+
+kubectl get svc -n istio-system
+
+# 所有 `STATUS` 为 `Running`
+kubectl get pods -n istio-system
+
+# 2. 部署demo及测试 https://istio.io/docs/examples/bookinfo/
+kubectl label namespace default istio-injection=enabled
+
+cd $HOME/istio-1.5.2/
+kubectl apply -f samples/bookinfo/platform/kube/bookinfo.yaml
+kubectl get services
+kubectl get pods
+kubectl exec -it $(kubectl get pod -l app=ratings -o jsonpath='{.items[0].metadata.name}') -c ratings -- curl productpage:9080/productpage | grep -o "<title>.*</title>"
+
+kubectl apply -f samples/bookinfo/networking/bookinfo-gateway.yaml
+kubectl get gateway
+
+# 3. 确定 ingress IP 和端口，没有负载均衡，则使用nodeport
+kubectl get svc istio-ingressgateway -n istio-system
+export INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="http2")].nodePort}')
+export SECURE_INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="https")].nodePort}')
+# export INGRESS_HOST=<workerNodeAddress>
+export INGRESS_HOST=10.0.0.5
+curl -s http://${GATEWAY_URL}/productpage | grep -o "<title>.*</title>"
+
+# 4. 配置ingress
+kubectl apply -f - <<EOF
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: bookinfo
+spec:
+  rules:
+  - host: bookinfo.example.com
+    http:
+      paths:
+      - path: /productpage
+        backend:
+          serviceName: productpage
+          servicePort: 9080
+      - path: /login
+        backend:
+          serviceName: productpage
+          servicePort: 9080
+      - path: /logout
+        backend:
+          serviceName: productpage
+          servicePort: 9080
+      - path: /static
+        backend:
+          serviceName: productpage
+          servicePort: 9080
+EOF
+curl -s bookinfo.example.com/productpage | grep -o "<title>.*</title>"
+```
+
 ### 3.2 API 管理
 
 #### 3.2.1 API 访问
