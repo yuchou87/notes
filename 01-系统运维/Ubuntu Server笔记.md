@@ -2002,3 +2002,52 @@ networks:
     driver: bridge
 EOF
 ```
+
+### 12.5 metabase
+
+> [metabase guide](https://www.metabase.com/docs/latest/operations-guide/installing-metabase.html)
+
+```shell
+tee -a docker-compose.yml << EOF
+version: "3.5"
+
+services:
+  postgres:
+    image: postgres:12
+    volumes:
+      - "./db_data:/var/lib/postgresql/data"
+    restart: always
+    environment:
+      POSTGRES_DB: metabase
+      POSTGRES_USER: metabase_usr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+  metabase:
+    depends_on:
+      - postgres
+    image: metabase/metabase
+    ports:
+      - "3000:3000"
+    restart: always
+    environment:
+      JAVA_TIMEZONE: Europe/Istanbul
+      MB_ENCRYPTION_SECRET_KEY: ${MB}
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_PORT: 5432
+      MB_DB_USER: metabase_usr
+      MB_DB_PASS: ${POSTGRES_PASSWORD}
+      MB_DB_HOST: postgres
+
+  pgadmin:
+    depends_on:
+      - postgres
+    image: dpage/pgadmin4
+    ports:
+      - "3001:80"
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: mail@example.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+EOF
+```
