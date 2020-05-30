@@ -1928,6 +1928,8 @@ docker run -p 9200:9200 -p 9300:9300 -e "discovery.type=single-node" docker.elas
 
 #### 12.4.2 多节点
 
+> [elastic-stack-get-started](https://www.elastic.co/guide/en/elastic-stack-get-started/current/get-started-docker.html#get-started-docker)
+
 ```shell
 tee -a docker-compose.yml << EOF
 version: '2.2'
@@ -1952,6 +1954,7 @@ services:
       - 9200:9200
     networks:
       - elastic
+
   es02:
     image: docker.elastic.co/elasticsearch/elasticsearch:7.7.0
     container_name: es02
@@ -1968,8 +1971,11 @@ services:
         hard: -1
     volumes:
       - data02:/usr/share/elasticsearch/data
+    ports:
+      - 9201:9201
     networks:
       - elastic
+
   es03:
     image: docker.elastic.co/elasticsearch/elasticsearch:7.7.0
     container_name: es03
@@ -1986,6 +1992,19 @@ services:
         hard: -1
     volumes:
       - data03:/usr/share/elasticsearch/data
+    ports:
+      - 9202:9202
+    networks:
+      - elastic
+
+  kib01:
+    image: docker.elastic.co/kibana/kibana:7.7.0
+    container_name: kib01
+    ports:
+      - 5601:5601
+    environment:
+      ELASTICSEARCH_URL: http://es01:9200
+      ELASTICSEARCH_HOSTS: http://es01:9200
     networks:
       - elastic
 
