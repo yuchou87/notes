@@ -881,7 +881,7 @@ EOF
 
 #### 3.2.1 API 访问
 
-> https://kubernetes.io/zh/docs/tasks/access-application-cluster/access-cluster/
+> [访问 k8s 集群](https://kubernetes.io/zh/docs/tasks/access-application-cluster/access-cluster/)
 
 ##### 3.2.1.1 证书访问
 
@@ -1849,10 +1849,68 @@ EOF
 systemctl enable /etc/systemd/system/sslvpn.service
 ```
 
-### 12.3 theia
+### 12.2 theia
 
 > [theia](https://github.com/eclipse-theia/theia)
 
 ```shell
 docker run -it --init -p 3000:3000 -v "$(pwd):/home/project:cached" theiaide/theia-full
+```
+
+### 12.3 sonarqube
+
+```shell
+vim /etc/security/limits.conf
+* soft nofile 300000
+* hard nofile 300000
+* soft nproc 102400
+* soft memlock unlimited
+* hard memlock unlimited
+echo "vm.max_map_count=262144" > /etc/sysctl.conf
+sudo sysctl -p
+
+tee -a sonarqube-docker-compose.yml << EOF
+version: "3"
+
+services:
+  sonarqube:
+    image: sonarqube
+    expose:
+      - 9000
+    ports:
+      - "127.0.0.1:9000:9000"
+    networks:
+      - sonarnet
+    environment:
+      - SONARQUBE_JDBC_URL=jdbc:postgresql://db:5432/sonar
+      - SONARQUBE_JDBC_USERNAME=sonar
+      - SONARQUBE_JDBC_PASSWORD=sonar
+    volumes:
+      - sonarqube_conf:/opt/sonarqube/conf
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_bundled-plugins:/opt/sonarqube/lib/bundled-plugins
+
+  db:
+    image: postgres
+    networks:
+      - sonarnet
+    environment:
+      - POSTGRES_USER=sonar
+      - POSTGRES_PASSWORD=sonar
+    volumes:
+      - postgresql:/var/lib/postgresql
+      - postgresql_data:/var/lib/postgresql/data
+
+networks:
+  sonarnet:
+
+volumes:
+  sonarqube_conf:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_bundled-plugins:
+  postgresql:
+  postgresql_data:
+EOF
 ```
