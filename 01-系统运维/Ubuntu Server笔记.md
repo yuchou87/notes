@@ -2070,3 +2070,72 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
 EOF
 ```
+
+### 12.6 drone
+
+#### 12.6.1 server 安装
+
+```shell
+DRONE_RPC_SECRET=`openssl rand -hex 16`
+DRONE_SERVER_HOST=www.yuchou87.com
+DRONE_SERVER_PROTO=https
+DRONE_TLS_AUTOCERT=true
+
+docker run \
+  --volume=/var/lib/drone:/data \
+  --env=DRONE_GITLAB_SERVER=https://gitlab.com \
+  --env=DRONE_GITLAB_CLIENT_ID={{DRONE_GITLAB_CLIENT_ID}} \
+  --env=DRONE_GITLAB_CLIENT_SECRET={{DRONE_GITLAB_CLIENT_SECRET}} \
+  --env=DRONE_RPC_SECRET=${DRONE_RPC_SECRET} \
+  --env=DRONE_SERVER_HOST=${DRONE_SERVER_HOST} \
+  --env=DRONE_SERVER_PROTO=${DRONE_SERVER_PROTO} \
+  --env=DRONE_TLS_AUTOCERT=${DRONE_TLS_AUTOCERT} \
+  --publish=80:80 \
+  --publish=443:443 \
+  --restart=always \
+  --detach=true \
+  --name=drone \
+  drone/drone:1
+
+docker logs drone
+```
+
+#### 12.6.2 runner
+
+```shell
+docker pull drone/drone-runner-docker:1
+
+docker run -d \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e DRONE_RPC_PROTO=${DRONE_SERVER_PROTO} \
+  -e DRONE_RPC_HOST=${DRONE_SERVER_HOST} \
+  -e DRONE_RPC_SECRET=${DRONE_RPC_SECRET} \
+  -e DRONE_RUNNER_CAPACITY=2 \
+  -e DRONE_RUNNER_NAME=${HOSTNAME} \
+  -p 3000:3000 \
+  --restart always \
+  --name runner \
+  drone/drone-runner-docker:1
+
+# 校验
+docker logs runner
+```
+
+#### 12.6.3 pipeline
+
+> 注意：这里的 runner 类型需要和 pipeline 的类型要一致，如 docker
+
+```shell
+tee -a .drone.yml << EOF
+kind: pipeline
+type: docker
+name: default
+
+steps:
+- name: greeting
+  image: alpine
+  commands:
+  - echo hello
+  - echo world
+EOF
+```
