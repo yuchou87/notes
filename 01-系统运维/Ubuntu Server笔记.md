@@ -2150,6 +2150,12 @@ docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.s
 
 # output: html
 docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.sitespeed.io/
+
+# use mobile
+docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.baidu.com/ --plugins.add analysisstorer --mobile
+
+# use request header
+docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.baidu.com/ --plugins.add analysisstorer -r key:value
 ```
 
 #### 12.7.1 docker-compose
