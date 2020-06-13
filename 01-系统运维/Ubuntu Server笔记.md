@@ -2165,7 +2165,8 @@ docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.b
 
 > [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml) > [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards)
 
-```yaml
+```shell
+tee -a docker-compose.yml << EOF
 version: '3'
 services:
   grafana:
@@ -2199,4 +2200,5 @@ services:
 volumes:
   grafana:
   influxdb:
+EOF
 ```
