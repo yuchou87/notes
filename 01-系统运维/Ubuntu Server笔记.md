@@ -2163,7 +2163,11 @@ docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.b
 
 #### 12.7.2 docker-compose
 
-> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml) > [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards)
+> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml) 
+>
+> [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards) 
+>
+> [provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/)
 
 ```shell
 tee -a docker-compose.yml << EOF
