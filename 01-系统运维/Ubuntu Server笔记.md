@@ -2156,59 +2156,47 @@ docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.b
 
 # use request header
 docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.baidu.com/ --plugins.add analysisstorer -r key:value
+
+# use influxdb
+docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.baidu.com/ --plugins.add analysisstorer --influxdb.host 10.0.0.5 --influxdb.username admin --influxdb.password admin
 ```
 
-#### 12.7.1 docker-compose
+#### 12.7.2 docker-compose
 
-> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml)
+> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml) > [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards)
 
 ```yaml
 version: '3'
 services:
   grafana:
-    image: grafana/grafana:7.0.1
+    image: grafana/grafana:latest
     depends_on:
-      - graphite
+      - influxdb
     links:
-      - graphite
+      - influxdb
     ports:
       - '3000:3000'
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=hdeAga76VG6ga7plZ1
-      - GF_SECURITY_ADMIN_USER=sitespeedio
-      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_USERS_ALLOW_ORG_CREATE=false
     volumes:
       - grafana:/var/lib/grafana
+      - ./grafana-provisioning/:/etc/grafana/provisioning
     restart: always
-  graphite:
-    image: sitespeedio/graphite:1.1.5-12
+  influxdb:
+    image: influxdb:latest
     ports:
-      - '2003:2003'
-      - '8080:80'
-    restart: always
+      - '8086:8086'
     volumes:
-      # In production you should configure/map these to your container
-      # Make sure whisper and graphite.db/grafana.db lives outside your containerr
-      # https://www.sitespeed.io/documentation/sitespeed.io/graphite/#graphite-for-production-important
-      - whisper:/opt/graphite/storage/whisper
-      # Download an empty graphite.db from https://github.com/sitespeedio/sitespeed.io/tree/master/docker/graphite
-      # - /absolute/path/to/graphite/graphite.db:/opt/graphite/storage/graphite.db
-      #
-      # And put the configuration files on your server, configure them as you need
-      # Download from https://github.com/sitespeedio/docker-graphite-statsd/tree/master/conf/graphite
-      # - /absolute/path/to/graphite/conf/storage-schemas.conf:/opt/graphite/conf/storage-schemas.conf
-      # - /absolute/path/to/graphite/conf/storage-aggregation.conf:/opt/graphite/conf/storage-aggregation.conf
-      # - /absolute/path/to/graphite/conf/carbon.conf:/opt/graphite/conf/carbon.conf
-  grafana-setup:
-    image: sitespeedio/grafana-bootstrap:13.1.0
-    links:
-      - grafana
+      - influxdb:/var/lib/influxdb
     environment:
-      - GF_PASSWORD=hdeAga76VG6ga7plZ1
-      - GF_USER=sitespeedio
+      - INFLUXDB_DB=sitespeed
+      - INFLUXDB_ADMIN_USER=admin
+      - INFLUXDB_ADMIN_PASSWORD=admin
 volumes:
   grafana:
-  whisper:
+  influxdb:
 ```
