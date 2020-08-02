@@ -45,8 +45,9 @@ sudo ln -s /data/docker /var/lib/docker
 # 修改镜像仓库等参数
 sudo tee -a /etc/docker/daemon.json <<EOF
 {
-"registry-mirrors": ["https://registry.docker-cn.com"],
-"insecure-registries":["registry.registry:5000"]
+  "registry-mirrors": ["https://registry.docker-cn.com"],
+  "insecure-registries":["registry.registry:5000"],
+  "hosts": ["unix:///var/run/docker.sock", "tcp://0.0.0.0:2375"]
 }
 EOF
 sudo systemctl start docker.service
@@ -2163,9 +2164,9 @@ docker run --rm -v "$(pwd)":/sitespeed.io sitespeedio/sitespeed.io https://www.b
 
 #### 12.7.2 docker-compose
 
-> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml) 
+> [github](https://github.com/sitespeedio/sitespeed.io/blob/master/docker/docker-compose.yml)
 >
-> [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards) 
+> [datasource](https://github.com/sitespeedio/grafana-bootstrap-docker/tree/master/dashboards)
 >
 > [provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/)
 
