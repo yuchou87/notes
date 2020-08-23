@@ -6,6 +6,13 @@
 
 ```shell
 yarn create umi
+? Select the boilerplate type ant-design-pro
+? 🧙 Be the first to experience the new umi@3 ? Pro V4
+? 🤓 Which language do you want to use? TypeScript
+? 🚀 Do you need all the blocks or a simple scaffold? simple
+? 🦄 Time to use better, faster and latest antd@4! antd@4
+
+yarn 
 yarn start
 ```
 
