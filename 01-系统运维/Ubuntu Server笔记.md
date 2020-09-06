@@ -129,12 +129,14 @@ systemctl show --property=Environment docker
 ### 2.1 安装
 
 ```shell
-snap info microk8s	# 查看microk8s安装信息
+snap info microk8s  # 查看microk8s安装信息
 sudo snap install microk8s --classic
+sudo usermod -a -G microk8s $USER
 sudo snap alias microk8s.kubectl kubectl
+sudo snap alias microk8s.istioctl istioctl
 sudo snap unalias kubectl
 microk8s.kubectl config view --raw > $HOME/.kube/config    # 生成kubeconfig配置信息
-source <(microk8s.kubectl completion bash)
+source <(microk8s.kubectl completion zsh)
 ```
 
 ### 2.2 配置使用
@@ -142,6 +144,12 @@ source <(microk8s.kubectl completion bash)
 ```shell
 microk8s.status       # 查看k8s状态插件
 microk8s.enable dns dashboard rbac storage metrics-server ingress fluentd     # 启动插件
+
+# dashboard
+token=$(microk8s kubectl -n kube-system get secret | grep default-token | cut -d " " -f1)
+microk8s kubectl -n kube-system describe secret $token
+microk8s kubectl port-forward -n kube-system service/kubernetes-dashboard --address 0.0.0.0 10443:443
+
 microk8s.stop         # 停止
 microk8s.start        # 启动
 microk8s.reset        # 重置
