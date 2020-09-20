@@ -1,5 +1,23 @@
 version: "3"
 services:
+  zookeeper:
+    image: debezium/zookeeper
+    ports:
+      - 2181:2181
+      - 2888:2888
+      - 3888:3888
+    networks:
+      - log-net
+  kafka:
+    image: debezium/kafka
+    ports:
+      - 9092:9092
+    depends_on:
+      - zookeeper
+    environment:
+      - ZOOKEEPER_CONNECT=zookeeper:2181
+    networks:
+      - log-net
   logstash:
     build:
       context: logstash/
@@ -10,6 +28,10 @@ services:
       - "9600:9600"
     environment:
       LS_JAVA_OPTS: "-Xmx256m -Xms256m"
+    depends_on:
+      - kafka
+    networks:
+      - log-net
   server:
     image: yandex/clickhouse-server
     ports:
@@ -23,12 +45,12 @@ services:
         hard: 262144
     networks:
       - log-net
-  client:
-    image: yandex/clickhouse-client
-    command: ["--host", "server"]
-    depends_on:
-      - server
-    networks:
-      - log-net
+  # client:
+  #   image: yandex/clickhouse-client
+  #   command: ["--host", "server"]
+  #   depends_on:
+  #     - server
+  #   networks:
+  #     - log-net
 networks:
   log-net:
