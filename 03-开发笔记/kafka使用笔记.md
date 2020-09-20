@@ -61,17 +61,31 @@ docker-compose -f docker-compose-single-broker.yml up
 #### 1.3.1 环境配置
 
 ```shell
+# 创建topic
+# method 1
 $KAFKA_HOME/bin/kafka-topics.sh --create --topic topic \
 --partitions 4 --zookeeper $ZK --replication-factor 1
+# method 2
+$KAFKA_HOME/bin/kafka-topics.sh --create --topic topic \
+--partitions 4 --replication-factor 1 --bootstrap-server $HOST_IP:9092
 
+# 查看topic
+# method 1
 $KAFKA_HOME/bin/kafka-topics.sh --describe --topic topic --zookeeper $ZK
+# method 2
+$KAFKA_HOME/bin/kafka-topics.sh --describe --topic topic --bootstrap-server $HOST_IP:9092
 ```
 
 #### 1.3.2 producer
 
 ```shell
+# method 1
 $KAFKA_HOME/bin/kafka-console-producer.sh --topic=topic \
 --broker-list=`broker-list.sh`
+
+# method 2
+$KAFKA_HOME/bin/kafka-console-producer.sh --topic=topic \
+--bootstrap-server $HOST_IP:9092
 ```
 
 #### 1.3.3 consumer
