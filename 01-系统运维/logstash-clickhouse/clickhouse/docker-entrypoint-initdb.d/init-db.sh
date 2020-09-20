@@ -5,9 +5,10 @@ clickhouse client -n <<-EOSQL
     CREATE DATABASE yctest;
     CREATE TABLE yctest.source
     (
-        ts DateTime,
-        tag String,
-        message String
+        key1 String,
+        key2 String,
+        subkey1 String,
+        subkey2 String
     )
     ENGINE = Kafka()
     SETTINGS kafka_broker_list = 'kafka:9092',
@@ -18,17 +19,13 @@ clickhouse client -n <<-EOSQL
             kafka_num_consumers = 6;
     CREATE TABLE yctest.target
     (
-        ts DateTime,
-        tag String,
-        message String
+        key1 String,
+        key2 String,
+        subkey1 String,
+        subkey2 String
     )
     ENGINE = MergeTree()
-    PARTITION BY toYYYYMM(ts)
-    ORDER BY tag;
+    ORDER BY key1;
     CREATE MATERIALIZED VIEW yctest.source_view TO yctest.target AS
-    SELECT
-        ts,
-        tag,
-        message
-    FROM yctest.source;
+    SELECT * FROM yctest.source;
 EOSQL
