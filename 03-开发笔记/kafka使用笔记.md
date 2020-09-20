@@ -48,7 +48,18 @@ docker-compose -f docker-compose-single-broker.yml up
 ./start-kafka-shell.sh 172.20.0.2 172.20.0.3:2181
 ```
 
-### 1.2 配置修改
+### 1.2 源码安装
+
+```shell
+tar -xzf kafka_2.13-2.6.0.tgz
+cd kafka_2.13-2.6.0
+
+#
+bin/zookeeper-server-start.sh config/zookeeper.properties
+
+#
+bin/kafka-server-start.sh config/server.properties
+```
 
 ```shell
 
@@ -74,6 +85,9 @@ $KAFKA_HOME/bin/kafka-topics.sh --create --topic topic \
 $KAFKA_HOME/bin/kafka-topics.sh --describe --topic topic --zookeeper $ZK
 # method 2
 $KAFKA_HOME/bin/kafka-topics.sh --describe --topic topic --bootstrap-server $HOST_IP:9092
+
+# 删除topic
+$KAFKA_HOME/bin/kafka-topics.sh --delete --topic out_topic --bootstrap-server $HOST_IP:9092
 ```
 
 #### 1.3.2 producer
