@@ -184,6 +184,7 @@ output {
   kafka {
     bootstrap_servers => "kafka:9092"
     topic_id => "output_topic"
+    codec => json
   }
 }
 EOF
@@ -326,4 +327,7 @@ bin/kafka-console-producer.sh --topic=yuchou \
 >{"ts":1515897450,"tag":"bb","cnt":9,"val":0.28}
 >{"ts":1515897451,"tag":"cc","cnt":7,"val":0.93}
 >{"ts":1515897452,"tag":"dd","cnt":1,"val":0.78}
+
+# 查看分区信息
+SELECT partition,name,active FROM system.parts WHERE table = 'kafka_table'
 ```
