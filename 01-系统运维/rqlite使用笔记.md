@@ -113,10 +113,21 @@ curl -XPOST 'localhost:4001/db/execute?pretty&timings' -H "Content-Type: applica
     \"INSERT INTO foo(name) VALUES('sinead')\"
 ]"
 
+echo "[
+    \"INSERT INTO foo(name) VALUES('fiona')\",
+    \"INSERT INTO foo(name) VALUES('sinead')\"
+]" | http POST 'localhost:4001/db/execute?pretty&timings'
+
+
 curl -XPOST 'localhost:4001/db/query?pretty' -H "Content-Type: application/json" -d '[
     "SELECT * FROM foo",
     "SELECT * FROM bar"
 ]'
+
+echo '[
+    "SELECT * FROM foo",
+    "SELECT * FROM bar"
+]' | http POST 'localhost:4001/db/query?pretty'
 ```
 
 #### 2.3.3 backup
