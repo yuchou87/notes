@@ -41,6 +41,28 @@ sudo gor --input-kafka-host '10.0.0.5:9092' --input-kafka-topic 'topic' --output
 sudo gor --input-raw :3000 --output-http-elasticsearch localhost:9200/gor
 ```
 
-## 4. 参考资料
+## 4. 使用 Docker
+
+```bash
+tee -a Dockerfile << EOF
+FROM alpine:latest as builder
+RUN apk add --no-cache ca-certificates openssl
+RUN wget https://github.com/buger/goreplay/releases/download/v1.2.0/gor_v1.2.0_x64.tar.gz -O gor.tar.gz
+RUN tar xzf gor.tar.gz
+
+FROM alpine
+RUN apk add --no-cache ca-certificates openssl curl
+COPY --from=builder /gor .
+ENTRYPOINT ["./gor", "file-server", ":8080"]
+EOF
+
+docker build -t gor:v1 .
+docker run gor:v1
+# 测试
+./gor --input-raw :8000 --output-file ./requests.gor
+curl http://localhost:8080
+```
+
+## 5. 参考资料
 
 > [wiki](https://github.com/buger/goreplay/wiki)
