@@ -80,7 +80,11 @@ $KAFKA_HOME/bin/kafka-topics.sh --create --topic topic \
 $KAFKA_HOME/bin/kafka-topics.sh --create --topic topic \
 --partitions 4 --replication-factor 1 --bootstrap-server $HOST_IP:9092
 
-# 查看topic
+
+# 查看所有topic
+$KAFKA_HOME/bin/kafka-topics.sh --list  --bootstrap-server $HOST_IP:9092
+
+# 查看具体某个topic
 # method 1
 $KAFKA_HOME/bin/kafka-topics.sh --describe --topic topic --zookeeper $ZK
 # method 2
