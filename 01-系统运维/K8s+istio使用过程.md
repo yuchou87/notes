@@ -187,6 +187,7 @@ export SECURE_INGRESS_PORT=$(kubectl -n istio-system get service istio-ingressga
 export GATEWAY_URL=$INGRESS_HOST:$INGRESS_PORT
 
 curl -s http://${GATEWAY_URL}/productpage | grep -o "<title>.*</title>"
+watch -n 1 curl -o /dev/null -s -w %{http_code} $GATEWAY_URL/productpage
 ```
 
 #### 2.2.3 配置目标路由
@@ -210,11 +211,359 @@ kubectl get pods              #-- the Bookinfo pods should be deleted
 
 ### 2.3 日志
 
-#### 2.3.1 收集日志
+#### 2.3.1 部署 EFK
+
+##### 2.3.1.1 创建 logging 命名空间
 
 ```bash
+echo "
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logging
+" | kubectl apply -f -
+```
 
-watch -n 1 curl -o /dev/null -s -w %{http_code} $GATEWAY_URL/productpage
+##### 2.3.1.2 部署 Elasticsearch
+
+> [docker](https://www.elastic.co/guide/en/elasticsearch/reference/7.9/docker.html)
+
+```bash
+# 部署Service
+echo "
+apiVersion: v1
+kind: Service
+metadata:
+ name: elasticsearch
+ namespace: logging
+ labels:
+   app: elasticsearch
+spec:
+ ports:
+ - port: 9200
+   protocol: TCP
+   targetPort: db
+ selector:
+   app: elasticsearch
+" | kubectl apply -f -
+
+# 部署Deployment
+echo '
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+ name: elasticsearch
+ namespace: logging
+ labels:
+   app: elasticsearch
+spec:
+ replicas: 1
+ selector:
+   matchLabels:
+     app: elasticsearch
+ template:
+   metadata:
+     labels:
+       app: elasticsearch
+     annotations:
+       sidecar.istio.io/inject: "false"
+   spec:
+     containers:
+     - image: docker.elastic.co/elasticsearch/elasticsearch:7.9.3
+       name: elasticsearch
+       resources:
+         # need more cpu upon initialization, therefore burstable class
+         limits:
+           cpu: 1000m
+         requests:
+           cpu: 100m
+       env:
+         - name: discovery.type
+           value: single-node
+       ports:
+       - containerPort: 9200
+         name: db
+         protocol: TCP
+       - containerPort: 9300
+         name: transport
+         protocol: TCP
+       volumeMounts:
+       - name: elasticsearch
+         mountPath: /data
+     volumes:
+     - name: elasticsearch
+       emptyDir: {}
+' | kubectl apply -f -
+```
+
+##### 2.3.1.3 部署 Fluentd
+
+> [fluentd-kubernetes-daemonset](https://github.com/fluent/fluentd-kubernetes-daemonset)
+
+```bash
+# 部署 Fluentd Service
+echo '
+apiVersion: v1
+kind: Service
+metadata:
+ name: fluentd-es
+ namespace: logging
+ labels:
+   app: fluentd-es
+spec:
+ ports:
+ - name: fluentd-tcp
+   port: 24224
+   protocol: TCP
+   targetPort: 24224
+ - name: fluentd-udp
+   port: 24224
+   protocol: UDP
+   targetPort: 24224
+ selector:
+   app: fluentd-es
+' | kubectl apply -f -
+
+# 生成 Fluentd ConfigMap
+echo '
+kind: ConfigMap
+apiVersion: v1
+data:
+ forward.input.conf: |-
+   # Takes the messages sent over TCP
+   <source>
+     @id fluentd-containers.log
+     @type tail
+     path /var/log/containers/*.log
+     pos_file /var/log/es-containers.log.pos
+     time_format %Y-%m-%dT%H:%M:%S.%NZ
+     tag raw.kubernetes.*
+     format json
+     read_from_head false
+   </source>
+   <filter **>
+     @id filter_concat
+     @type concat
+     key message
+     multiline_end_regexp /\n$/
+     separator ""
+   </filter>
+   <filter **>
+     @type parser
+     format json # apache2, nginx, etc...
+     key_name log
+     reserve_data false
+   </filter>
+ output.conf: |-
+   <match **>
+     type elasticsearch
+     log_level info
+     include_tag_key true
+     host elasticsearch
+     port 9200
+     logstash_format true
+     # Set the chunk limits.
+     buffer_chunk_limit 2M
+     buffer_queue_limit 8
+     flush_interval 5s
+     # Never wait longer than 5 minutes between retries.
+     max_retry_wait 30
+     # Disable the limit on the number of retries (retry forever).
+     disable_retry_limit
+     # Use multiple threads for processing.
+     num_threads 2
+   </match>
+metadata:
+ name: fluentd-es-config
+ namespace: logging
+' | kubectl apply -f -
+
+# 配置RBAC
+echo '
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fluentd
+  namespace: logging
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fluentd
+  namespace: logging
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+---
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: fluentd
+roleRef:
+  kind: ClusterRole
+  name: fluentd
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: fluentd
+  namespace: logging
+' | kubectl apply -f -
+
+# 使用 DaemonSet 方式创建 Fluentd 服务
+echo '
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluentd-es
+  namespace: logging
+  labels:
+    app: fluentd-es
+spec:
+  selector:
+    matchLabels:
+      app: fluentd-es
+  template:
+    metadata:
+      labels:
+        app: fluentd-es
+      annotations:
+       sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccount: fluentd
+      serviceAccountName: fluentd
+      tolerations:
+      - key: node-role.kubernetes.io/master
+        effect: NoSchedule
+      containers:
+      - name: fluentd-es
+        image: fluent/fluentd-kubernetes-daemonset:v1-debian-elasticsearch
+        env:
+          - name:  FLUENT_ELASTICSEARCH_HOST
+            value: "elasticsearch"
+          - name:  FLUENT_ELASTICSEARCH_PORT
+            value: "9200"
+          - name: FLUENT_ELASTICSEARCH_SCHEME
+            value: "http"
+          - name: FLUENT_ELASTICSEARCH_SSL_VERIFY
+            value: "true"
+          - name: FLUENT_ELASTICSEARCH_SSL_VERSION
+            value: "TLSv1_2"
+        resources:
+          limits:
+            memory: 200Mi
+          requests:
+            cpu: 100m
+            memory: 200Mi
+        volumeMounts:
+        - name: varlog
+          mountPath: /var/log
+        - name: varlibdockercontainers
+          mountPath: /var/lib/docker/containers
+          readOnly: true
+        - name: config-volume
+          mountPath: /etc/fluent/config.d
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: varlog
+        hostPath:
+          path: /var/log
+      - name: varlibdockercontainers
+        hostPath:
+          path: /var/lib/docker/containers
+      - name: config-volume
+        configMap:
+         name: fluentd-es-config
+' | kubectl apply -f -
+```
+
+`forward.input.conf：`
+
+id：日志的唯一标识。
+type：tail 代表从上次的读取位置不断 tail 读取数据。
+path：采集日志的位置，这里采集了该目录下所有的日志，如果只需要采集 Envoy 的日志，可以将 path 修改为 /var/log/containers/\*istio-proxy\*.log
+pos_file：检查点记录文件，用于恢复日志收集。
+filter：对 Log 内容重新进行处理，以便将日志内容以 key 和 value 的形式发送到 elasticsearch。
+concat：这里使用 concat 插件对多行日志进行处理。
+reserve_data：发送日志时，仅保留处理后的日志，不保留原日志信息。
+
+`output.conf`
+
+match：\*\* 代表发送所有的日志到 Elasticsearch。
+type：插件标识，这里配置成 elasticsearch。
+host/port：配置部署的 elasticsearch 服务的地址和端口。
+logstash_format：是否以 logstash 格式转发日志数据。
+buffer：当日志数据发送到目标方失败的时进行缓存，同时也有助于降低磁盘 IO。
+
+##### 2.3.1.4 部署 Kibana
+
+```bash
+# 创建 Kibana Service
+echo '
+# Kibana Service
+apiVersion: v1
+kind: Service
+metadata:
+ name: kibana
+ namespace: logging
+ labels:
+   app: kibana
+spec:
+ ports:
+ - port: 5601
+   protocol: TCP
+   targetPort: ui
+ selector:
+   app: kibana
+' | kubectl apply -f -
+
+# 部署 Kibana Deployment
+echo '
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+ name: kibana
+ namespace: logging
+ labels:
+   app: kibana
+spec:
+ replicas: 1
+ selector:
+   matchLabels:
+     app: kibana
+ template:
+   metadata:
+     labels:
+       app: kibana
+     annotations:
+       sidecar.istio.io/inject: "false"
+   spec:
+     containers:
+     - name: kibana
+       image: docker.elastic.co/kibana/kibana:7.9.3
+       resources:
+         # need more cpu upon initialization, therefore burstable class
+         limits:
+           cpu: 1000m
+         requests:
+           cpu: 100m
+       env:
+         - name: ELASTICSEARCH_URL
+           value: http://elasticsearch:9200
+       ports:
+       - containerPort: 5601
+         name: ui
+         protocol: TCP
+' | kubectl apply -f -
+
+# 暴露端口
+kubectl -n logging port-forward $(kubectl -n logging get pod -l app=kibana -o jsonpath='{.items[0].metadata.name}') --address 0.0.0.0 9443:5601
 ```
 
 #### 2.3.2 收集 Envoy 日志
@@ -222,6 +571,8 @@ watch -n 1 curl -o /dev/null -s -w %{http_code} $GATEWAY_URL/productpage
 > [参考资料](https://istio.io/v1.6/zh/docs/tasks/observability/logs/access-log/)
 >
 > [日志格式](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage#format-rules)
+>
+> [EFK](https://www.servicemesher.com/istio-handbook/practice/efk.html)
 
 ```bash
 # 部署测试实例
