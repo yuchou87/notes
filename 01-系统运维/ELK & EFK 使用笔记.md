@@ -184,10 +184,48 @@ systemctl restart filebeat
 systemctl enable filebeat
 ```
 
+## 2. 高级使用
+
+### 2.1 Kibana
+
+> [参考文档](https://www.elastic.co/guide/en/kibana/current/api.html)
+
+```bash
+#
+http 10.233.0.67:5601/api/features
+
+# 创建索引
+echo '
+{
+  "attributes": {
+    "title": "logstash-*"
+  }
+}' | http POST 10.233.0.67:5601/api/saved_objects/index-pattern/my-pattern kbn-xsrf:true
+
+# 查看索引
+http 10.233.0.67:5601/api/saved_objects/index-pattern/my-pattern
+```
+
+### 2.2 Elasticsearch
+
+```bash
+# 查看服务状态
+http http://10.233.56.26:9200/
+
+# 查看集群状态
+http http://10.233.56.26:9200/_cluster/health
+
+# 查看所有索引列表
+http http://10.233.56.26:9200/_cat/indices?v
+
+# 查看特定索引
+http http://10.233.56.26:9200/logstash-2020.10.27/_search
+```
+
 ## 3. 参考资料
 
 > [样本数据](https://www.elastic.co/guide/en/kibana/current/tutorial-load-dataset.html)
 >
 > [安装指导](https://www.linuxtechi.com/install-elk-stack-elasticsearch-logstash-kibana-centos7-rhel7/)
 >
-> http://www.itzgeek.com/how-tos/linux/centos-how-tos/updated-install-elasticsearch-logstash-and-kibana-elk-stack-on-centos-7-rhel-7.html
+> [elk stack](http://www.itzgeek.com/how-tos/linux/centos-how-tos/updated-install-elasticsearch-logstash-and-kibana-elk-stack-on-centos-7-rhel-7.html)
