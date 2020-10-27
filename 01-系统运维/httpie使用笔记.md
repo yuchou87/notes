@@ -8,6 +8,9 @@
 brew install httpie
 
 apt install httpie
+
+# 默认保存在用户的.local/bin目录
+pip3 install httpie --user
 ```
 
 ### 1.2 使用
