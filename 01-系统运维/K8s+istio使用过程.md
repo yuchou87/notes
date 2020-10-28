@@ -44,6 +44,10 @@ helm repo add kong https://charts.konghq.com
 helm repo update
 helm install kong/kong --generate-name --set ingressController.installCRDs=false
 
+# 避免使用default命名空间，被istio注入proxy
+kubectl create namespace kong
+helm install kong/kong --generate-name --set ingressController.installCRDs=false -n kong
+
 kubectl edit services kong-1603420353-kong-proxy
 
 HOST=$(kubectl get svc --namespace default kong-1603420353-kong-proxy -o jsonpath='{.spec.clusterIP}')
@@ -573,6 +577,8 @@ kubectl -n logging port-forward $(kubectl -n logging get pod -l app=kibana -o js
 > [日志格式](https://www.envoyproxy.io/docs/envoy/latest/configuration/observability/access_log/usage#format-rules)
 >
 > [EFK](https://www.servicemesher.com/istio-handbook/practice/efk.html)
+>
+> [istio 1.7](https://istio.io/latest/docs/tasks/observability/logs/access-log/)
 
 ```bash
 # 部署测试实例
@@ -581,7 +587,11 @@ export SOURCE_POD=$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.n
 kubectl apply -f samples/httpbin/httpbin.yaml
 
 # 开启 Envoy 访问日志
-istioctl manifest apply --set values.global.proxy.accessLogFile="/dev/stdout"
+istioctl manifest apply --set values.global.proxy.accessLogFile="/dev/stdout" --set values.global.proxy.accessLogFormat=JSON
+
+# 开启Envoy 访问日志（1.7）
+istioctl install --set meshConfig.accessLogEncoding=JSON --set meshConfig.accessLogFile=/dev/stdout
+kubectl describe configmaps -n istio-system istio
 
 # 访问测试
 kubectl exec -it $(kubectl get pod -l app=sleep -o jsonpath='{.items[0].metadata.name}') -c sleep -- curl -v httpbin:8000/status/418
