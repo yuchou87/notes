@@ -34,7 +34,9 @@ export PATH="$M2_HOME/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 mvn -version
 ```
 
-### 1.3 Gradle 安装
+### 1.3 Gradle 快速入门
+
+#### 1.3.1 安装
 
 ```bash
 wget https://downloads.gradle-dn.com/distributions/gradle-6.7-bin.zip
@@ -46,4 +48,163 @@ ls /opt/gradle/gradle-6.7
 export PATH=$PATH:/opt/gradle/gradle-6.7/bin
 
 gradle -v
+```
+
+#### 1.3.2 创建项目
+
+```bash
+mkdir ck-demo
+cd ck-demo
+ck-demo
+
+gradle init
+
+Select type of project to generate:
+  1: basic
+  2: application
+  3: library
+  4: Gradle plugin
+Enter selection (default: basic) [1..4] 2
+
+Select implementation language:
+  1: C++
+  2: Groovy
+  3: Java
+  4: Kotlin
+  5: Scala
+  6: Swift
+Enter selection (default: Java) [1..6] 3
+
+Split functionality across multiple subprojects?:
+  1: no - only one application project
+  2: yes - application and library projects
+Enter selection (default: no - only one application project) [1..2] 1
+
+Select build script DSL:
+  1: Groovy
+  2: Kotlin
+Enter selection (default: Groovy) [1..2] 1
+
+Select test framework:
+  1: JUnit 4
+  2: TestNG
+  3: Spock
+  4: JUnit Jupiter
+Enter selection (default: JUnit 4) [1..4] 4
+
+Project name (default: ck-demo):
+Source package (default: ck.demo):
+
+> Task :init
+Get more help with your project: https://docs.gradle.org/6.7/samples/sample_building_java_applications.html
+
+BUILD SUCCESSFUL in 1m 4s
+2 actionable tasks: 2 executed
+```
+
+#### 1.3.3 添加依赖（build.gradle）
+
+```groovy
+plugins {
+    // Apply the application plugin to add support for building a CLI application in Java.
+    id 'application'
+}
+
+repositories {
+    // Use JCenter for resolving dependencies.
+    jcenter()
+}
+
+dependencies {
+    // Use JUnit Jupiter API for testing.
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.6.2'
+
+    // Use JUnit Jupiter Engine for testing.
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+
+    // This dependency is used by the application.
+    implementation 'com.google.guava:guava:29.0-jre'
+
+    compile 'ru.yandex.clickhouse:clickhouse-jdbc:0.2.4'
+}
+
+application {
+    // Define the main class for the application.
+    mainClass = 'ck.demo.App'
+}
+
+tasks.named('test') {
+    // Use junit platform for unit tests.
+    useJUnitPlatform()
+}
+```
+
+#### 1.3.4 Db.java
+
+```java
+package ck.demo;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import ru.yandex.clickhouse.ClickHouseConnection;
+import ru.yandex.clickhouse.ClickHouseDataSource;
+import ru.yandex.clickhouse.ClickHouseStatement;
+import ru.yandex.clickhouse.settings.ClickHouseProperties;
+
+public class Db {
+  private ClickHouseConnection connection;
+  private ClickHouseStatement statement;
+
+  public ResultSet initDB() throws Exception {
+    ClickHouseProperties properties = new ClickHouseProperties();
+    properties.setDecompress(true);
+    properties.setCompress(true);
+    connection = new ClickHouseDataSource("jdbc:clickhouse://10.0.0.5:8123", properties).getConnection();
+    statement = connection.createStatement();
+    connection.createStatement().execute("CREATE DATABASE IF NOT EXISTS test");
+    connection.createStatement().execute("DROP TABLE IF EXISTS test.writer");
+    connection.createStatement().execute("CREATE TABLE test.writer (id Int32, name String) ENGINE = Log");
+
+    PreparedStatement statement = connection.prepareStatement("INSERT INTO test.writer (id, name) VALUES (?, ?)");
+    statement.setInt(1, 1);
+    statement.setString(2, "yuchou");
+    statement.execute();
+    return null;
+  }
+
+  public ResultSet testQuery() throws SQLException {
+    return statement.executeQuery("SELECT * FROM test.writer");
+  }
+}
+
+```
+
+#### 1.3.5 App.java
+
+```java
+package ck.demo;
+
+public class App {
+
+    public static void main(String[] args) throws Exception {
+        Db db = new Db();
+        db.initDB();
+        System.out.println(db.testQuery());
+    }
+}
+```
+
+#### 1.3.6 运行
+
+```bash
+# 执行单元测试
+./gradlew test
+
+# 运行
+./gradlew run
+
+# 调试运行
+./gradlew run --debug
 ```
