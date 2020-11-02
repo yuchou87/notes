@@ -36,6 +36,8 @@ mvn -version
 
 ### 1.3 Gradle 快速入门
 
+> [参考资料](https://docs.gradle.org/current/samples/sample_building_java_applications_multi_project.html)
+
 #### 1.3.1 安装
 
 ```bash
@@ -191,7 +193,13 @@ public class App {
     public static void main(String[] args) throws Exception {
         Db db = new Db();
         db.initDB();
-        System.out.println(db.testQuery());
+        try (ResultSet rs = db.testQuery()) {
+            while (rs.next()) {
+                long id = rs.getLong("id");
+                String name = rs.getString("name");
+                System.out.printf("[%d] Hi, %s", id, name);
+            }
+        }
     }
 }
 ```
