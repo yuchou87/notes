@@ -587,7 +587,7 @@ export SOURCE_POD=$(kubectl get pod -l app=sleep -o jsonpath={.items..metadata.n
 kubectl apply -f samples/httpbin/httpbin.yaml
 
 # 开启 Envoy 访问日志
-istioctl manifest apply --set values.global.proxy.accessLogFile="/dev/stdout" --set values.global.proxy.accessLogFormat=JSON
+istioctl manifest apply --set values.global.proxy.accessLogFile="/dev/stdout" --set values.global.proxy.accessLogEncoding=JSON --set values.global.proxy.accessLogFormat=""
 
 # 开启Envoy 访问日志（1.7）
 istioctl install --set meshConfig.accessLogEncoding=JSON --set meshConfig.accessLogFile=/dev/stdout
