@@ -24,6 +24,8 @@ java -version
 
 ### 1.2 Maven 安装
 
+> [maven 官方文档](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html)
+
 ```bash
 wget https://mirror.bit.edu.cn/apache/maven/maven-3/3.6.3/binaries/apache-maven-3.6.3-bin.zip
 unzip apache-maven-3.6.3-bin.zip
@@ -216,3 +218,45 @@ public class App {
 # 调试运行
 ./gradlew run --debug
 ```
+
+## 2. Jmeter 二次开发
+
+> [基础包 ApacheJMeter_core](https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_core)
+>
+> [基础包 ApacheJMeter_java](https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_java)
+
+### 2.1 简单示例
+
+#### 2.1.1 创建 hello 项目
+
+```bash
+mvn archetype:generate -DgroupId=com.yuchou.hello -DartifactId=hello -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+```
+
+#### 2.1.2 App.java
+
+```java
+package com.yuchou.hello;
+
+import org.apache.jmeter.protocol.java.sampler.AbstractJavaSamplerClient;
+import org.apache.jmeter.protocol.java.sampler.JavaSamplerContext;
+import org.apache.jmeter.samplers.SampleResult;
+
+public class App extends AbstractJavaSamplerClient {
+
+    @Override
+    public SampleResult runTest(JavaSamplerContext context) {
+        System.out.println("hello jmeter!");
+        return null;
+    }
+
+}
+```
+
+#### 2.1.3 打包
+
+```bash
+mvn package
+```
+
+#### 2.1.4 安装
