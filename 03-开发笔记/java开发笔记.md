@@ -225,6 +225,21 @@ public class App {
 >
 > [基础包 ApacheJMeter_java](https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_java)
 
+```xml
+    <!-- https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_java -->
+    <dependency>
+        <groupId>org.apache.jmeter</groupId>
+        <artifactId>ApacheJMeter_java</artifactId>
+        <version>5.3</version>
+    </dependency>
+    <!-- https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_core -->
+    <dependency>
+        <groupId>org.apache.jmeter</groupId>
+        <artifactId>ApacheJMeter_core</artifactId>
+        <version>5.3</version>
+    </dependency>
+```
+
 ### 2.1 简单示例
 
 #### 2.1.1 创建 hello 项目
@@ -358,3 +373,13 @@ public class App implements JavaSamplerClient {
 ```
 
 ### 2.2 自定义函数开发
+
+```xml
+<!-- https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_functions -->
+<dependency>
+    <groupId>org.apache.jmeter</groupId>
+    <artifactId>ApacheJMeter_functions</artifactId>
+    <version>5.3</version>
+</dependency>
+
+```
