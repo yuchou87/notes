@@ -264,3 +264,97 @@ mvn package
 ```
 
 #### 2.1.4 安装
+
+```bash
+# 1. 编译出来的jar包放到jmeter的 C:\apache-jmeter-5.3\lib\ext
+
+# 2. 创建一个线程组，选择 Sampler -> Java Request -> Run
+
+# 3. 检查控制台显示 hello jmeter
+```
+
+### 2.2 插件开发示例
+
+```java
+package com.mycompany.app;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
+
+import org.apache.jmeter.config.Arguments;
+import org.apache.jmeter.protocol.java.sampler.JavaSamplerClient;
+import org.apache.jmeter.protocol.java.sampler.JavaSamplerContext;
+import org.apache.jmeter.samplers.SampleResult;
+
+public class App implements JavaSamplerClient {
+
+    private static final String URLNAME = "URL";
+    private static final String DEFAULTURL = "http://www.baidu.com";
+
+    private String inputURL;
+    private String resultDATA;
+
+    // 初始化方法
+    @Override
+    public void setupTest(JavaSamplerContext context) {
+        inputURL = context.getParameter(URLNAME, DEFAULTURL);
+        System.out.println(inputURL);
+    }
+
+    // 实现具体功能逻辑的方法
+    @Override
+    public SampleResult runTest(JavaSamplerContext context) {
+        SampleResult result = new SampleResult();
+        StringBuffer sb = new StringBuffer();
+
+        try {
+            URL url = new URL(inputURL);
+            URLConnection conn = url.openConnection();
+            byte[] buffer = new byte[1024];
+            int len;
+
+            // 标记事务的开始
+            result.sampleStart();
+
+            InputStream in = conn.getInputStream();
+            while ((len = in.read(buffer)) != -1) {
+                resultDATA = new String(buffer, "UTF-8");
+                sb.append(resultDATA);
+            }
+        } catch (MalformedURLException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        // resultDATA = "test result";
+        // 设置响应结果为成功
+        resultDATA = sb.toString();
+        result.setSuccessful(true);
+        result.setSampleLabel("result");
+        result.setResponseData(resultDATA, null);
+        result.setDataType(SampleResult.TEXT);
+        return result;
+    }
+
+    // 销毁方法
+    @Override
+    public void teardownTest(JavaSamplerContext context) {
+
+    }
+
+    // 决定jmeter当中要显示哪些属性
+    @Override
+    public Arguments getDefaultParameters() {
+        Arguments arguments = new Arguments();
+        arguments.addArgument(URLNAME, DEFAULTURL);
+        return arguments;
+    }
+}
+
+```
+
+### 2.2 自定义函数开发
