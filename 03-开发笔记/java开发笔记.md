@@ -230,7 +230,11 @@ public class App {
 #### 2.1.1 创建 hello 项目
 
 ```bash
+# for linux
 mvn archetype:generate -DgroupId=com.yuchou.hello -DartifactId=hello -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+
+# for windows
+mvn archetype:generate "-DgroupId=com.yuchou.hello" "-DartifactId=hello" "-DarchetypeArtifactId=maven-archetype-quickstart" "-DarchetypeVersion=1.4" "-DinteractiveMode=false"
 ```
 
 #### 2.1.2 App.java
