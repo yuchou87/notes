@@ -145,6 +145,58 @@ curl -i $PROXY_IP/foo
 curl -I -H "Host: example.com" $PROXY_IP/bar/sample
 ```
 
+#### 1.3.5 修改 kong 默认配置
+
+> [kong cli](https://docs.konghq.com/2.2.x/cli/)
+>
+> [custom-nginx-templates](https://docs.konghq.com/2.2.x/configuration/#custom-nginx-templates--embedding-kong)
+>
+> [nginx http 变量](https://nginx.org/en/docs/http/ngx_http_core_module.html#variables)
+>
+> [log_format](http://nginx.org/en/docs/http/ngx_http_log_module.html#log_format)
+
+```bash
+kubectl exec -it kong-1603420353-kong-6c4c7694bc-sh9w5 -c proxy bash
+cd /kong_prefix
+
+tee -a custom_nginx.template << EOF
+pid pids/nginx.pid;
+error_log /dev/stderr notice;
+
+# injected nginx_main_* directives
+daemon off;
+worker_processes 1;
+worker_rlimit_nofile 16384;
+
+events {
+    # injected nginx_events_* directives
+    multi_accept on;
+    worker_connections 16384;
+}
+
+http {
+    log_format json_combined escape=json  '{'
+                                          '"time_local":"$time_iso8601",'
+                                          '"remote_addr":"$remote_addr",'
+                                          '"request":"$request",'
+                                          '"status":"$status",'
+                                          '"request_time":"$request_time",'
+                                          '"connection_requests":"$connection_requests",'
+                                          '"http_user_agent":"$http_user_agent"'
+                                          '}';
+
+    access_log ${{PROXY_ACCESS_LOG}} json_combined;
+    include 'nginx-kong.conf';
+}
+EOF
+
+# 重启加载配置
+kong reload -p /kong_prefix/ --nginx-conf custom_nginx.template
+
+# 启动
+kong start -p /kong_prefix/ --nginx-conf custom_nginx.template
+```
+
 ## 2. istio 快速入门
 
 ### 2.1 安装
