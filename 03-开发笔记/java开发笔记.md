@@ -372,7 +372,7 @@ public class App implements JavaSamplerClient {
 
 ```
 
-### 2.2 自定义函数开发
+### 2.3 自定义函数开发
 
 ```xml
 <!-- https://mvnrepository.com/artifact/org.apache.jmeter/ApacheJMeter_functions -->
@@ -382,4 +382,64 @@ public class App implements JavaSamplerClient {
     <version>5.3</version>
 </dependency>
 
+```
+
+```java
+package com.mycompany.app;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import org.apache.jmeter.engine.util.CompoundVariable;
+import org.apache.jmeter.functions.AbstractFunction;
+import org.apache.jmeter.functions.InvalidVariableException;
+import org.apache.jmeter.samplers.SampleResult;
+import org.apache.jmeter.samplers.Sampler;
+import org.apache.jmeter.util.JMeterUtils;
+
+public class App extends AbstractFunction {
+    private static final List<String> DESC = new ArrayList<>();
+    private static final String KEY = "__MyDemoPlus";
+    private static final int MIN_PARAMETER_COUNT = 2;
+
+    static {
+        DESC.add(JMeterUtils.getResString("input_param_1"));
+        DESC.add(JMeterUtils.getResString("input_param_2"));
+    }
+
+    private Object[] values;
+    private CompoundVariable first, second;
+
+    // 功能名称
+    @Override
+    public String getReferenceKey() {
+        return KEY;
+    }
+
+    // 功能描述，参数描述
+    @Override
+    public List<String> getArgumentDesc() {
+        return DESC;
+    }
+
+    // 执行方法
+    @Override
+    public String execute(SampleResult previousResult, Sampler currentSampler) throws InvalidVariableException {
+        first = (CompoundVariable) values[0];
+        System.out.println("第一个参数是" + first);
+        second = (CompoundVariable) values[1];
+        System.out.println("第一个参数是" + second);
+
+        int count = Integer.parseInt(first.execute().trim()) + Integer.parseInt(second.execute().trim());
+        return String.valueOf(count);
+    }
+
+    // 设置参数，接收用户传递的参数
+    @Override
+    public void setParameters(Collection<CompoundVariable> parameters) throws InvalidVariableException {
+        checkMinParameterCount(parameters, MIN_PARAMETER_COUNT);
+        values = parameters.toArray();
+    }
+}
 ```
