@@ -443,3 +443,95 @@ public class App extends AbstractFunction {
     }
 }
 ```
+
+## 3. Spring boot 开发
+
+> [Spring Initializr](https://start.spring.io/)
+
+### 3.1 快速入门
+
+#### 3.1.1 创建项目
+
+```bash
+mvn archetype:generate -DgroupId=com.yuchou.hellosprint -DartifactId=hellosprint -DarchetypeArtifactId=maven-archetype-quickstart -DarchetypeVersion=1.4 -DinteractiveMode=false
+```
+
+#### 3.1.2 添加依赖 pom.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.yuchou.hellosprint</groupId>
+    <artifactId>hellosprint</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <name>hellosprint</name>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.4.0</version>
+    </parent>
+    <dependencies>
+        <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-web</artifactId>
+        <version>2.4.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+    <plugins>
+    <!-- 配置maven 打包可执行jar -->
+        <plugin>
+            <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+    </plugins>
+</build>
+</project>
+```
+
+#### 3.1.3 App.java
+
+```java
+package com.yuchou.hellosprint;
+
+import org.springframework.boot.*;
+import org.springframework.boot.autoconfigure.*;
+import org.springframework.web.bind.annotation.*;
+
+@RestController             // 告诉Spring将结果字符串直接呈现给调用者
+@EnableAutoConfiguration    // 告诉Spring根据你添加的jar依赖关系配置Spring
+public class App {
+
+    // 路由注册
+    @RequestMapping("/")
+    String home() {
+        return "Hello, World!";
+    }
+
+    public static void main(String[] args) throws Exception {
+        SpringApplication.run(App.class, args);
+    }
+}
+
+```
+
+#### 3.1.4 运行
+
+```bash
+# 直接运行
+mvn spring-boot:run
+
+# 打包运行，需要安装相关插件（如Spring Boot Maven）
+java -jar target/hellosprint-1.0-SNAPSHOT.jar
+java -jar target/hellosprint-1.0-SNAPSHOT.jar --debug
+
+# 测试
+curl http://localhost:8080
+```
+
+### 3.2 Sprint Boot 官方库
