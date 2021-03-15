@@ -14,8 +14,13 @@ declare -a IPS=(172.31.21.18 172.31.23.164 172.31.27.195)
 
 CONFIG_FILE=inventory/mycluster/hosts.yml python3 contrib/inventory_builder/inventory.py ${IPS[@]}
 
+# Centos
 /usr/local/bin/ansible-playbook -i inventory/mycluster/hosts.yml cluster.yml -b -v \
   --private-key=~/.ssh/id_rsa
+
+# ubuntu
+~/.local/bin/ansible-playbook -i inventory/mycluster/hosts.yml cluster.yml -b -v \
+  --private-key=~/.ssh/id_rsa --ask-become-pass
 
 pip3 install netaddr
 ```
@@ -23,9 +28,13 @@ pip3 install netaddr
 ### 1.2 使用 helm
 
 ```bash
+# 方法1
 curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3
 chmod 700 get_helm.sh
 ./get_helm.sh
+
+# 方法2
+curl 'https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3' | bash
 ```
 
 ### 1.3 使用 kong 替换默认的 ingress
