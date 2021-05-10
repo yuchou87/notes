@@ -51,6 +51,8 @@ git tag
 git push origin v1.5
 # 提交所有tag到origin
 git push origin --tags
+# 提交所有分支到origin
+git push origin --all
 
 # 查看分支信息
 git show master | tag
@@ -66,6 +68,16 @@ git ls-remote --tags origin
 git checkout -b v2.2.93 tags/v2.2.93
 ```
 
+## 复制仓库
+
+```shell
+git clone --bare https://github.com/exampleuser/old-repository.git
+cd old-repository.git
+git push --mirror https://github.com/exampleuser/new-repository.git
+```
+
 ## 参考资料
 
 > [git 中文文档](https://git-scm.com/book/zh/v2)
+>
+> [duplicating-a-repository](https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/duplicating-a-repository)
