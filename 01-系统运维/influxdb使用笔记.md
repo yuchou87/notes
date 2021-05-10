@@ -17,7 +17,10 @@ docker run -d -p 8086:8086 influxdb
 #### 1.2.1 influx cli
 
 ```bash
-root@d8c0f7109efe:/# influx
+# 指定端口
+influx -port '8186'
+
+influx
 Connected to http://localhost:8086 version 1.8.3
 InfluxDB shell version: 1.8.3
 > show databases
@@ -28,7 +31,7 @@ _internal
 mydb
 > use mydb
 Using database mydb
-> show tables
+> show measurements
 > INSERT cpu,host=serverA,region=us_west value=0.64
 > select * from cpu
 
