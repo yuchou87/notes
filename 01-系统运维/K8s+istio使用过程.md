@@ -44,6 +44,8 @@ curl 'https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3' | b
 > [etting-started](https://github.com/Kong/kubernetes-ingress-controller/blob/main/docs/guides/getting-started.md)
 >
 > [getting-started-istio](https://github.com/Kong/kubernetes-ingress-controller/blob/main/docs/guides/getting-started-istio.md)
+>
+> [using-kongplugin-resource](https://docs.konghq.com/kubernetes-ingress-controller/1.2.x/guides/using-kongplugin-resource/)
 
 #### 1.3.1 安装
 
