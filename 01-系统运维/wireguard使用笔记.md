@@ -127,6 +127,75 @@ wg-quick up wg0
 wg syncconf wg0 <(wg-quick strip wg0)
 ```
 
-## 4. 参考资料
+## 4. 配置一个 VPN服务用于代理上网示例
+
+### 4.1 安装
+
+```bash
+apt-get install wireguard
+
+cd /etc/wireguard/
+umask 077
+wg genkey | tee server_private.key | wg pubkey>server_public.key
+wg genkey | tee client_private.key | wg pubkey > client_public.key
+```
+
+### 4.2 配置wg0.conf
+
+```bash
+[Interface]
+Address = 192.168.251.1/24
+PrivateKey = server_private_key
+ListenPort = 12365
+
+PostUp   = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+SaveConfig = true
+
+[Peer]
+PublicKey = client_public_key
+AllowedIPs = 192.168.251.100/32
+```
+
+### 4.3 开启IP转发
+
+```bash
+cat<< EOF >> /etc/sysctl.conf
+net.ipv4.ip_forward=1
+EOF
+sysctl -p
+```
+
+### 4.4 启动服务
+
+```bash
+chown -v root:root /etc/wireguard/wg0.conf
+chmod -v 600 /etc/wireguard/wg0.conf
+wg-quick up wg0
+systemctl enable wg-quick@wg0.service
+```
+
+### 4.5 客户端配置
+
+```bash`
+[Interface]
+PrivateKey = client_private_key
+Address = 192.168.251.100/32
+DNS = 8.8.8.8
+
+[Peer]
+PublicKey = server_public_key
+AllowedIPs = 0.0.0.0/0
+Endpoint = 13.125.210.67:12365
+``
+
+### 4.6 客户端扫描二维码
+
+```bash
+apt install qrencode curl
+qrencode -t ansiutf8 < myios.conf
+```
+
+## 5. 参考资料
 
 [WireGuard\_(简体中文)](<https://wiki.archlinux.org/index.php/WireGuard_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)>)
